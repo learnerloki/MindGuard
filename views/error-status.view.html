@@ -1,0 +1,21 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Error {{ code }} · {{ app_name }}{% endblock %}
+{% block pagename %}Error Notice{% endblock %}
+
+{% block content %}
+<div class="auth-shell u-text-center">
+  <article class="clinical-card">
+    <div class="u-text-high u-mb-sm">
+      {{ ui.icon('alert-triangle', sz=36) }}
+    </div>
+    <span class="badge lvl-elevated u-mb-sm">Error {{ code }}</span>
+    <h1 class="u-text-lg u-mb-xs">{{ message }}</h1>
+    <p class="u-text-xs u-text-muted u-mb-md">
+      We couldn't complete that request.
+    </p>
+    <a href="/" class="btn btn-primary btn-sm">Return to home</a>
+  </article>
+</div>
+{% endblock %}

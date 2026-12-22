@@ -1,0 +1,122 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Breathing Sanctuary · {{ app_name }}{% endblock %}
+{% block pagename %}Breathing Sanctuary{% endblock %}
+
+{% block content %}
+<section class="section-block" id="breathing-sanctuary" aria-labelledby="sanctuary-title">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <h1 id="sanctuary-title">MindBreathe Sanctuary</h1>
+      <p>Slow your breath to settle your nervous system in a couple of minutes.</p>
+    </div>
+    <div>
+      <a href="/dashboard" class="btn btn-secondary btn-sm">Back to overview</a>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <!-- Minimal Focus Breathing Pacer Box -->
+    <article class="clinical-card breath-pacer-box" aria-label="Visual breathing pacer">
+      <div class="u-text-xs u-text-muted u-fw-semibold u-mb-sm">
+        Choose a breathing rhythm
+      </div>
+
+      <!-- Mode selector buttons -->
+      <div class="btn-group u-mb-sm" role="group" aria-label="Pacing pattern selection">
+        <button type="button" class="btn btn-sm breath-mode-btn active" data-mode="box" aria-pressed="true">Box (4-4-4-4)</button>
+        <button type="button" class="btn btn-sm breath-mode-btn" data-mode="relax" aria-pressed="false">4-7-8 Deep calm</button>
+        <button type="button" class="btn btn-sm breath-mode-btn" data-mode="balance" aria-pressed="false">Coherent (5-5)</button>
+      </div>
+
+      <!-- 2D Pacer Ring Canvas & Centered Text Cues -->
+      <div class="breath-canvas-wrapper">
+        <canvas id="breathing-sphere-canvas" width="260" height="260" aria-label="Expanding and contracting breathing circle"></canvas>
+        <div class="breath-center-metrics" aria-live="polite">
+          <span id="breath-state-text" class="breath-state">Ready</span>
+          <span id="breath-countdown" class="breath-timer">4s</span>
+        </div>
+      </div>
+
+      <!-- Primary Action Controls -->
+      <div class="u-flex u-flex-wrap u-justify-center u-gap-xs u-mt-sm">
+        <button type="button" id="breath-start-btn" class="btn btn-primary">
+          <span>Begin session</span>
+        </button>
+        <button type="button" id="breath-reset-btn" class="btn btn-secondary btn-sm" aria-label="Reset breathing session">
+          {{ ui.icon('rotate-ccw', sz=14) }}
+          <span>Reset</span>
+        </button>
+        <button type="button" id="breath-mute-btn" class="btn btn-secondary btn-sm" title="Toggle audio tone cues" aria-pressed="false">
+          <span>Chimes off</span>
+        </button>
+      </div>
+
+      <div class="u-mt-md u-text-xs u-text-muted">
+        Completed pacing cycles: <strong id="breath-cycle-count" class="u-text-ink u-font-mono">0</strong>
+      </div>
+    </article>
+
+    <!-- 5-4-3-2-1 Sensory Grounding Technique -->
+    <article class="clinical-card" aria-labelledby="grounding-title">
+      <div class="clinical-card-header">
+        <div class="card-title-group">
+          <h2 id="grounding-title">5-4-3-2-1 Sensory Grounding</h2>
+          <p>Bring your attention back to where you are right now when things feel overwhelming.</p>
+        </div>
+        <span class="chip u-font-mono" id="ground-progress-count" aria-live="polite">0 / 5</span>
+      </div>
+
+      <div class="u-flex-col u-gap-xs">
+        <label class="ground-item">
+          <input type="checkbox" class="ground-checkbox u-w-16 u-h-16 u-accent-brand u-mt-xs">
+          <div>
+            <strong>5 things you can see</strong>
+            <p class="u-text-xs u-text-muted u-mb-0">Light across the room, edges of a book, texture of your desk, trees outside.</p>
+          </div>
+        </label>
+
+        <label class="ground-item">
+          <input type="checkbox" class="ground-checkbox u-w-16 u-h-16 u-accent-brand u-mt-xs">
+          <div>
+            <strong>4 things you can physically feel</strong>
+            <p class="u-text-xs u-text-muted u-mb-0">Feet planted on the floor, fabric on your skin, back against your chair.</p>
+          </div>
+        </label>
+
+        <label class="ground-item">
+          <input type="checkbox" class="ground-checkbox u-w-16 u-h-16 u-accent-brand u-mt-xs">
+          <div>
+            <strong>3 things you can hear</strong>
+            <p class="u-text-xs u-text-muted u-mb-0">Distant traffic, hum of an appliance, birds outside, your breathing.</p>
+          </div>
+        </label>
+
+        <label class="ground-item">
+          <input type="checkbox" class="ground-checkbox u-w-16 u-h-16 u-accent-brand u-mt-xs">
+          <div>
+            <strong>2 things you can smell</strong>
+            <p class="u-text-xs u-text-muted u-mb-0">Fresh morning air, cup of tea or coffee, soap or paper.</p>
+          </div>
+        </label>
+
+        <label class="ground-item">
+          <input type="checkbox" class="ground-checkbox u-w-16 u-h-16 u-accent-brand u-mt-xs">
+          <div>
+            <strong>1 thing you can taste</strong>
+            <p class="u-text-xs u-text-muted u-mb-0">A sip of cool water, lingering mint, or simply noticing your mouth.</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="u-mt-md u-border-top-subtle u-pt-md">
+        <a href="/cbt" class="btn btn-secondary btn-sm">
+          <span>Try Thought Challenger Studio</span>
+          {{ ui.icon('chevron-right', sz=14) }}
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

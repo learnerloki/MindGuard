@@ -1,0 +1,26 @@
+{% import "_ui-icons.partial.html" as ui %}
+
+{% macro csrf_field() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
+
+{% macro badge(level) %}
+  {{ ui.badge(level) }}
+{% endmacro %}
+
+{% macro gauge(score, level) %}
+<div class="gauge" role="img" aria-label="Screening score {{ score }} out of 100, level {{ level }}">
+  <div class="bar-track">
+    {{ ui.progress_bar(score, level, true) }}
+  </div>
+  <div class="gauge-scale">
+    <span>0</span><span>Low (&lt;30)</span><span>Mod (30–54)</span><span>Elevated (55–74)</span><span>High (75–100)</span>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro bar(label, pct, kind='brand', suffix='%') %}
+<div class="bar-row">
+  <span class="bar-label">{{ label }}</span>
+  <span class="bar-track">{{ ui.progress_bar(pct, kind) }}</span>
+  <span class="bar-val">{{ pct }}{{ suffix }}</span>
+</div>
+{% endmacro %}

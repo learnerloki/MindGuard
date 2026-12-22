@@ -1,0 +1,297 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+{% import "_form-macros.partial.html" as m with context %}
+
+{% block title %}Check-in Reflection · #{{ c.id }} · {{ app_name }}{% endblock %}
+{% block pagename %}Check-in Reflection{% endblock %}
+
+{% block content %}
+{% set ex = d.explanation %}
+
+<!-- Print Summary Header -->
+<div class="print-clinical-header">
+  <div class="u-flex u-justify-between u-items-baseline">
+    <div>
+      <h2 class="u-text-xl u-mb-0 u-font-serif">MINDGUARD PERSONAL WELLBEING JOURNAL</h2>
+      <p class="u-text-xs u-text-ink u-mt-xs u-mb-0">Personal Check-in Summary · Confidential Record</p>
+    </div>
+    <div class="u-text-right u-text-xs">
+      <div>Entry #{{ c.id }}</div>
+      <div>Date: {{ c.created_at.strftime('%d %b %Y, %H:%M') if c.created_at.strftime else c.created_at }} UTC</div>
+    </div>
+  </div>
+</div>
+
+<!-- Breadcrumb bar -->
+<div class="page-breadcrumb hide-print u-mb-sm">
+  <a href="/dashboard">Overview</a>
+  <span>/</span>
+  <a href="/history">Past Check-ins</a>
+  <span>/</span>
+  <span class="current">Entry #{{ c.id }} ({{ c.created_at.strftime('%d %b %Y, %H:%M') if c.created_at.strftime else c.created_at }})</span>
+</div>
+
+<!-- Acute Crisis Alert if Triggered -->
+{% if c.crisis_flag %}
+  <div class="alert alert-crisis" role="alert">
+    {{ ui.icon('alert-circle', sz=22) }}
+    <div class="alert-content">
+      <strong class="u-text-base">You do not have to carry this alone</strong>
+      <p class="u-mt-xs u-mb-xs u-text-sm">
+        Your reflection sounded like things are feeling overwhelming or unsafe right now. Free, confidential support is available 24/7:
+      </p>
+      <div class="u-flex u-flex-wrap u-gap-xs u-mt-xs">
+        {% for r in crisis_resources %}
+          <a href="tel:{{ r.contact|replace(' ','') }}" class="btn btn-crisis btn-sm">
+            {{ ui.icon('phone', sz=14) }}
+            <span>{{ r.name }}: {{ r.contact }}</span>
+          </a>
+        {% else %}
+          <a href="tel:14416" class="btn btn-crisis btn-sm">Tele-MANAS: 14416</a>
+          <a href="tel:112" class="btn btn-secondary btn-sm">National Emergency: 112</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Primary Risk Result Card -->
+<article class="clinical-card" aria-label="Check-in summary">
+  <div class="clinical-card-header">
+    <div class="card-title-group">
+      <div class="u-text-xs u-text-muted u-fw-semibold u-mb-xs">
+        Check-in reflection · Entry #{{ c.id }}
+      </div>
+      <h1 class="u-flex u-items-center u-gap-sm u-mb-0">
+        {{ ui.badge(c.risk_level) }}
+        <span class="u-text-lg u-fw-semibold u-font-mono">{{ c.risk_score|round(0)|int }}<small class="u-text-sm u-text-muted u-fw-normal">/100</small></span>
+      </h1>
+    </div>
+    <div class="hide-print u-flex u-gap-xs u-items-center u-flex-wrap">
+      <button type="button" class="btn btn-secondary btn-sm" id="generate-clinical-report-btn">
+        {{ ui.icon('file-text', sz=14) }}
+        <span>Print summary</span>
+      </button>
+      <a href="/checkin" class="btn btn-primary btn-sm">New check-in</a>
+    </div>
+  </div>
+
+  <!-- Multimodal Gauge Bar -->
+  <div class="u-mt-md u-mb-md">
+    {{ m.gauge(c.risk_score, c.risk_level) }}
+  </div>
+
+  <!-- Parameter Readouts -->
+  <div class="u-grid-cols-fit u-pt-sm u-border-top-subtle u-text-sm">
+    <div>
+      <span class="u-text-muted u-display-block u-text-xs">Text pattern match</span>
+      <strong>{{ (c.ml_probability * 100)|round(0)|int }}%</strong> stress language similarity
+    </div>
+    <div>
+      <span class="u-text-muted u-display-block u-text-xs">Mood today</span>
+      <strong>{{ c.mood }}/5</strong>
+    </div>
+    {% if c.stress %}
+      <div>
+        <span class="u-text-muted u-display-block u-text-xs">Stress level</span>
+        <strong>{{ c.stress }}/5</strong>
+      </div>
+    {% endif %}
+    {% if c.sleep_hours is not none %}
+      <div>
+        <span class="u-text-muted u-display-block u-text-xs">Sleep last night</span>
+        <strong>{{ c.sleep_hours }} hours</strong>
+      </div>
+    {% endif %}
+    {% if previous is not none %}
+      <div>
+        <span class="u-text-muted u-display-block u-text-xs">Change since last time</span>
+        {% set diff = (c.risk_score - previous)|round(0)|int %}
+        <strong>{{ previous|round(0)|int }} pts</strong> ({% if diff > 0 %}+{{ diff }}{% elif diff < 0 %}{{ diff }}{% else %}0{% endif %}) · {{ trend.direction|capitalize }}
+      </div>
+    {% endif %}
+    {% if ex.themes and ex.themes.length %}
+      <div>
+        <span class="u-text-muted u-display-block u-text-xs u-mb-xs">Themes noticed</span>
+        <div class="u-flex u-flex-wrap u-gap-xs">
+          {% for t in ex.themes %}<span class="chip">{{ t }}</span>{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <p class="u-text-xs u-text-muted u-mt-md u-mb-0">
+    MindGuard is a self-reflection tool, not a medical diagnosis. In an emergency call 112.
+  </p>
+</article>
+
+<!-- Feature Attribution (Why this result) -->
+<article class="clinical-card" id="why" aria-labelledby="why-heading">
+  <div class="clinical-card-header">
+    <div class="card-title-group">
+      <h2 id="why-heading">Why this result</h2>
+      <p>See which phrases in your note and daily ratings lifted or eased your score.</p>
+    </div>
+  </div>
+
+  <!-- Narrative Text Highlighting -->
+  <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-md u-text-base u-lh-relaxed u-font-serif u-mb-sm">
+    {%- for t in ex.tokens -%}
+      {%- if t.level -%}
+        <mark class="{% if t.dir == 'risk' %}phrase-highlight{% else %}phrase-protect{% endif %}">{{ t.t }}</mark>
+      {%- else -%}
+        {{ t.t }}
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  <div class="legend u-mb-md">
+    <span><i class="legend-swatch legend-swatch-high" aria-hidden="true"></i> Phrase adding weight</span>
+    <span><i class="legend-swatch legend-swatch-low" aria-hidden="true"></i> Phrase showing steadiness</span>
+  </div>
+
+  <!-- Factor Decomposition Columns -->
+  <div class="grid-2col u-mb-md">
+    <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-sm">
+      <h3 class="u-text-xs u-text-high u-mb-sm">Words adding weight</h3>
+      {% for f in ex.raises_risk %}
+        <div class="bar-row-stacked">
+          <div class="bar-row-stacked-head">
+            <span class="bar-label">{{ f.term }}</span>
+            <span class="bar-val">{{ f.share }}%</span>
+          </div>
+          <span class="bar-track">{{ ui.progress_bar(f.share, 'high') }}</span>
+        </div>
+      {% else %}
+        <p class="u-text-xs u-text-muted u-mb-0">No strongly heavy words stood out in this note.</p>
+      {% endfor %}
+    </div>
+
+    <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-sm">
+      <h3 class="u-text-xs u-text-low u-mb-sm">Words showing steadiness</h3>
+      {% for f in ex.lowers_risk %}
+        <div class="bar-row-stacked">
+          <div class="bar-row-stacked-head">
+            <span class="bar-label">{{ f.term }}</span>
+            <span class="bar-val">{{ f.share }}%</span>
+          </div>
+          <span class="bar-track">{{ ui.progress_bar(f.share, 'low') }}</span>
+        </div>
+      {% else %}
+        <p class="u-text-xs u-text-muted u-mb-0">No specific steadying words stood out here.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Score Breakdown -->
+  <details class="clinical-disclosure" open>
+    <summary>How your score adds up (contribution points)</summary>
+    <div class="u-mt-sm">
+      {% set names = {'text':'Language in your reflection','mood':'Mood rating','stress':'Stress rating','sleep':'Sleep duration','emotion':'Tone & emotion words'} %}
+      {% for k, v in ex.risk_components %}
+        <div class="bar-row">
+          <span class="bar-label">{{ names[k] or k }}</span>
+          <span class="bar-track">{{ ui.progress_bar(v, 'brand') }}</span>
+          <span class="bar-val">{{ v }} pts</span>
+        </div>
+      {% endfor %}
+      {% if c.crisis_flag %}
+        <p class="u-text-xs u-text-high u-fw-semibold u-mt-sm u-mb-0">
+          * Acute crisis wording automatically places this check-in in high priority so support links stay front and center.
+        </p>
+      {% endif %}
+    </div>
+  </details>
+</article>
+
+<!-- Explore Panel: Interactive What-If Simulator (Golden Ratio 61.8% / 38.2%) -->
+<article class="clinical-card hide-print" aria-labelledby="explore-heading">
+  <div class="clinical-card-header">
+    <div class="card-title-group">
+      <span class="u-text-xs u-text-brand u-fw-semibold">Try an adjustment</span>
+      <h2 id="explore-heading">What-if check</h2>
+      <p>See how changes to sleep or mood shift this estimate while keeping your written note the same.</p>
+    </div>
+  </div>
+
+  <div class="grid-golden u-bg-surface-alt u-border-subtle u-border-radius-md u-p-md">
+    <div>
+      <div class="form-group">
+        <div class="sim-label-row">
+          <label class="form-label u-mb-0" for="whatif-mood">If mood were (1–5)</label>
+          <span class="slider-val-readout" id="whatif-mood-val">{{ c.mood }}/5</span>
+        </div>
+        <input type="range" class="form-range" id="whatif-mood" min="1" max="5" step="1" value="{{ c.mood }}" data-base-mood="{{ c.mood }}" data-unit="/5" aria-valuenow="{{ c.mood }}" aria-valuemin="1" aria-valuemax="5">
+        <div class="sim-hint-row">
+          <span>1: Low</span><span>3: Steady</span><span>5: Good</span>
+        </div>
+      </div>
+
+      <div class="form-group u-mb-0">
+        <div class="sim-label-row">
+          <label class="form-label u-mb-0" for="whatif-sleep">If sleep were (hours)</label>
+          <span class="slider-val-readout" id="whatif-sleep-val">{{ c.sleep_hours if c.sleep_hours is not none else 7.0 }} hrs</span>
+        </div>
+        <input type="range" class="form-range" id="whatif-sleep" min="0" max="14" step="0.5" value="{{ c.sleep_hours if c.sleep_hours is not none else 7.0 }}" data-base-sleep="{{ c.sleep_hours if c.sleep_hours is not none else 7.0 }}" data-unit=" hrs" aria-valuenow="{{ c.sleep_hours if c.sleep_hours is not none else 7.0 }}" aria-valuemin="0" aria-valuemax="14">
+        <div class="sim-hint-row">
+          <span>0 hrs</span><span>7–8 hrs (rested)</span><span>14 hrs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="whatif-readout-panel">
+      <span class="u-text-xs u-fw-semibold u-text-muted">Estimated Score</span>
+      <span id="whatif-score-display" data-base-score="{{ c.risk_score }}" class="whatif-score-num">
+        {{ c.risk_score|round(0)|int }}
+      </span>
+      <span id="whatif-delta-display" class="sim-delta u-text-muted">(baseline)</span>
+    </div>
+  </div>
+</article>
+
+<!-- Suggested Next Steps -->
+<article class="clinical-card" aria-labelledby="steps-heading">
+  <div class="clinical-card-header">
+    <div class="card-title-group">
+      <h2 id="steps-heading">Small steps for today</h2>
+      <p>Gentle, practical ideas matched to how your day looks right now.</p>
+    </div>
+  </div>
+
+  <div class="u-grid-cols-fit u-mb-md">
+    {% for a in d.suggestions.activities %}
+      <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-sm">
+        <h3 class="u-text-sm u-text-brand u-mb-xs">{{ a.title }}</h3>
+        <p class="u-text-xs u-text-ink u-mb-xs u-lh-relaxed">{{ a.how }}</p>
+        <div class="u-text-xs u-text-muted">
+          About <strong>{{ a.minutes }} min</strong> · {{ a.why }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h3 class="u-text-sm u-text-muted u-mb-xs">Helpful things to try next</h3>
+  <ul class="u-pl-sm u-text-sm u-lh-relaxed u-mb-md">
+    {% for s in d.suggestions.next_steps %}
+      <li><strong>[{{ s.priority }}]</strong> {{ s.text }}</li>
+    {% endfor %}
+  </ul>
+
+  <div class="hide-print u-flex u-flex-wrap u-gap-xs u-border-top-subtle u-pt-md">
+    <a href="/dashboard" class="btn btn-secondary btn-sm">Back to overview</a>
+    <a href="/breathing" class="btn btn-secondary btn-sm">Breathing pacer</a>
+    <a href="/cbt" class="btn btn-secondary btn-sm">Thought studio</a>
+    <a href="/resources" class="btn btn-secondary btn-sm">Support &amp; helplines</a>
+  </div>
+</article>
+
+<div class="hide-print u-flex u-justify-end u-mt-md">
+  <form method="post" action="/checkin/{{ c.id }}/delete" data-confirm="Permanently delete this check-in? This cannot be undone.">
+    {{ m.csrf_field() }}
+    <button type="submit" class="btn btn-danger-outline btn-sm">
+      {{ ui.icon('trash-2', sz=14) }}
+      <span>Delete check-in</span>
+    </button>
+  </form>
+</div>
+{% endblock %}

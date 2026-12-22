@@ -1,0 +1,144 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+{% import "_form-macros.partial.html" as m with context %}
+
+{% block title %}Account &amp; Privacy · {{ app_name }}{% endblock %}
+{% block pagename %}Account &amp; Privacy{% endblock %}
+
+{% block content %}
+<section class="section-block u-w-max-lg" aria-labelledby="account-heading">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <h1 id="account-heading">Account &amp; Privacy</h1>
+      <p>Manage your profile details, download your entries, update your password, or delete your account.</p>
+    </div>
+  </div>
+
+  {% if errors and errors.length %}
+    <div class="flash flash-err" role="alert">
+      {{ ui.icon('alert-circle', sz=18) }}
+      <div>
+        <ul class="u-mb-0 u-pl-sm">
+          {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Profile & Encryption Status -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>Your profile</h2>
+        <p>Your account details and saved check-ins.</p>
+      </div>
+    </div>
+
+    <div class="u-grid-2 u-text-sm">
+      <div>
+        <span class="u-text-muted u-text-xs u-display-block">Name</span>
+        <strong>{{ user.display_name }}</strong>
+      </div>
+      <div>
+        <span class="u-text-muted u-text-xs u-display-block">Email</span>
+        <strong>{{ email }}</strong>
+      </div>
+      <div>
+        <span class="u-text-muted u-text-xs u-display-block">Member since</span>
+        <strong>{{ user.created_at.strftime('%d %b %Y') if user.created_at.strftime else user.created_at }}</strong>
+      </div>
+      <div>
+        <span class="u-text-muted u-text-xs u-display-block">Saved check-ins</span>
+        <strong>{{ checkin_count }} entries</strong>
+      </div>
+    </div>
+  </article>
+
+  <!-- Data Portability (JSON Export) -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>Download your data</h2>
+        <p>Export all your check-ins in JSON format whenever you want.</p>
+      </div>
+    </div>
+
+    <p class="u-text-xs u-text-muted u-mb-sm">
+      Your download includes your journal reflections, mood and sleep ratings, pattern highlights, and timestamps.
+    </p>
+
+    <a href="/account/export" class="btn btn-secondary btn-sm">
+      {{ ui.icon('download', sz=14) }}
+      <span>Export check-ins (JSON)</span>
+    </a>
+  </article>
+
+  <!-- Change Password Form -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>Change password</h2>
+        <p>Update your password anytime to keep your journal private.</p>
+      </div>
+    </div>
+
+    <form method="post" action="/account/password" id="password-form">
+      {{ m.csrf_field() }}
+
+      <div class="form-group">
+        <label class="form-label" for="current-pwd">Current password</label>
+        <div class="input-with-action">
+          <input type="password" class="form-input" id="current-pwd" name="current" autocomplete="current-password" required>
+          <button type="button" class="password-toggle-btn" data-toggle-password="current-pwd" aria-pressed="false" aria-label="Show current password">Show</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="new-pwd">New password</label>
+        <div class="input-with-action">
+          <input type="password" class="form-input" id="new-pwd" name="new" autocomplete="new-password" minlength="10" required>
+          <button type="button" class="password-toggle-btn" data-toggle-password="new-pwd" aria-pressed="false" aria-label="Show new password">Show</button>
+        </div>
+        <p class="form-hint">At least 10 characters with upper case, lower case, and a number.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm-pwd">Confirm new password</label>
+        <div class="input-with-action">
+          <input type="password" class="form-input" id="confirm-pwd" name="confirm" autocomplete="new-password" required>
+          <button type="button" class="password-toggle-btn" data-toggle-password="confirm-pwd" aria-pressed="false" aria-label="Show confirm new password">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-sm">Update password</button>
+    </form>
+  </article>
+
+  <!-- Account Erasure -->
+  <article class="clinical-card card-danger">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2 class="u-text-high">Delete account &amp; data</h2>
+        <p>Permanently remove your account and every saved check-in from this server. This cannot be undone.</p>
+      </div>
+    </div>
+
+    <form method="post" action="/account/delete" id="delete-form" data-confirm="Permanently delete your account and all check-in records? This action cannot be undone.">
+      {{ m.csrf_field() }}
+
+      <div class="form-group">
+        <label class="form-label" for="delete-pwd">Confirm with current password</label>
+        <div class="input-with-action">
+          <input type="password" class="form-input" id="delete-pwd" name="password" autocomplete="current-password" required>
+          <button type="button" class="password-toggle-btn" data-toggle-password="delete-pwd" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-danger-outline btn-sm">
+        {{ ui.icon('trash-2', sz=14) }}
+        <span>Permanently delete account</span>
+      </button>
+    </form>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Support &amp; Crisis Helplines · {{ app_name }}{% endblock %}
+{% block pagename %}Support &amp; Helplines{% endblock %}
+
+{% block content %}
+<section class="section-block u-w-max-lg" aria-labelledby="resources-heading">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <h1 id="resources-heading">Support &amp; Crisis Helplines</h1>
+      <p>Free, confidential 24/7 helplines and campus support if you need someone to talk to right now.</p>
+    </div>
+  </div>
+
+  <!-- Immediate Crisis Alert Card -->
+  <div class="alert alert-crisis u-mb-md">
+    {{ ui.icon('alert-circle', sz=24) }}
+    <div class="alert-content">
+      <strong class="u-text-base">If you need someone right now</strong>
+      <p class="u-mt-xs u-mb-sm u-text-sm">
+        If you or someone close to you is overwhelmed, having thoughts of self-harm, or feels unsafe right now, please reach out to one of these 24/7 services immediately:
+      </p>
+      <div class="u-grid-cols-fit u-mt-xs">
+        <div class="u-bg-surface u-border-subtle u-border-high u-border-radius-md u-p-sm">
+          <strong class="u-text-high u-text-xs u-display-block">Emergency Services</strong>
+          <a href="tel:112" class="u-text-xl u-fw-semibold u-text-high u-text-decoration-none u-font-mono">112</a>
+          <p class="u-text-xs u-text-muted u-mt-xs u-mb-0">Immediate emergency medical and crisis response (India).</p>
+        </div>
+        <div class="u-bg-surface u-border-subtle u-border-high u-border-radius-md u-p-sm">
+          <strong class="u-text-high u-text-xs u-display-block">Tele-MANAS Mental Health Line</strong>
+          <a href="tel:14416" class="u-text-xl u-fw-semibold u-text-high u-text-decoration-none u-font-mono">14416</a>
+          <p class="u-text-xs u-text-muted u-mt-xs u-mb-0">24/7 free, confidential counseling (or 1800-891-4416).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verified Helplines Table -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>Verified Mental Health Helplines</h2>
+        <p>Government and trusted non-profit counseling lines.</p>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="clinical-table">
+        <thead>
+          <tr>
+            <th scope="col">Service Name</th>
+            <th scope="col">Direct Dial Contact</th>
+            <th scope="col">Availability</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in crisis_resources %}
+            <tr>
+              <td><strong>{{ r.name }}</strong></td>
+              <td>
+                <a href="tel:{{ r.contact|replace(' ','') }}" class="u-fw-semibold u-text-brand u-font-mono">{{ r.contact }}</a>
+              </td>
+              <td>24 Hours / 7 Days</td>
+            </tr>
+          {% endfor %}
+          <tr>
+            <td><strong>KIRAN Mental Health Support</strong></td>
+            <td>
+              <a href="tel:18005990019" class="u-fw-semibold u-text-brand u-font-mono">1800-599-0019</a>
+            </td>
+            <td>24/7 Multi-lingual Care</td>
+          </tr>
+          <tr>
+            <td><strong>Vandrevala Foundation Helpline</strong></td>
+            <td>
+              <a href="tel:+919999666555" class="u-fw-semibold u-text-brand u-font-mono">+91 9999 666 555</a>
+            </td>
+            <td>24/7 Professional Counseling</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- University Student Health Section -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>Campus &amp; Student Counseling</h2>
+        <p>Support that may already be available through your school or university.</p>
+      </div>
+    </div>
+    <p class="u-text-sm u-lh-relaxed u-text-ink u-mb-0">
+      If classes, exams, or personal stress feel heavy, campus counseling centers often offer free, confidential sessions with a counselor and can help arrange academic support when you need breathing room.
+    </p>
+  </article>
+</section>
+{% endblock %}

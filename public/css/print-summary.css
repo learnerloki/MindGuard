@@ -1,0 +1,118 @@
+/**
+ * MindGuard Clinical Print Stylesheet
+ * Regulated healthcare document print format (A4, Source Serif 4).
+ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm 20mm 15mm;
+  }
+
+  *, *::before, *::after {
+    background: transparent !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif !important;
+    font-size: 11pt !important;
+    line-height: 1.45 !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .app-sidebar,
+  .app-topbar,
+  .app-footer,
+  .sidebar-backdrop,
+  .skip-link,
+  .btn,
+  .btn-group,
+  .chart-filter-btn,
+  #stealth-overlay,
+  #stealth-toggle-btn,
+  #theme-toggle-btn,
+  .interactive-only,
+  .hide-print {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .main-viewport {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-clinical-header {
+    display: block !important;
+    border-bottom: 2pt solid #000000;
+    padding-bottom: 8pt;
+    margin-bottom: 14pt;
+  }
+
+  .clinical-card {
+    border: 1pt solid #444444 !important;
+    border-radius: 0 !important;
+    padding: 10pt !important;
+    margin-bottom: 12pt !important;
+    page-break-inside: avoid;
+  }
+
+  .badge {
+    border: 1pt solid #000000 !important;
+    color: #000000 !important;
+    font-weight: 600 !important;
+  }
+
+  .clinical-table {
+    border: 1pt solid #000000 !important;
+    width: 100% !important;
+  }
+
+  .clinical-table th,
+  .clinical-table td {
+    border: 0.5pt solid #888888 !important;
+    padding: 6pt 8pt !important;
+  }
+
+  .bar-svg-track {
+    fill: #FFFFFF !important;
+    stroke: #000000 !important;
+    stroke-width: 0.5pt !important;
+  }
+
+  .bar-svg-fill {
+    fill: #444444 !important;
+  }
+
+  details.clinical-disclosure > *:not(summary) {
+    display: block !important;
+  }
+
+  a[href]::after {
+    content: "" !important;
+  }
+
+  .print-footer-notice {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    font-size: 8pt;
+    border-top: 0.5pt solid #888888;
+    padding-top: 4pt;
+    text-align: center;
+  }
+}
+
+.print-clinical-header,
+.print-footer-notice {
+  display: none;
+}

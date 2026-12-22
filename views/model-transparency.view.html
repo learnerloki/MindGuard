@@ -1,0 +1,154 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Model Card · {{ app_name }}{% endblock %}
+{% block pagename %}Model Card{% endblock %}
+
+{% block content %}
+<article class="clinical-card u-w-max-lg" aria-labelledby="model-card-title">
+  <div class="clinical-card-header">
+    <div class="card-title-group">
+      <h1 id="model-card-title">Model Card: How Scoring Works</h1>
+      <p>How MindGuard scores check-ins, how it highlights phrases, and where the model falls short.</p>
+    </div>
+  </div>
+
+  {% if m.meta.is_seed_data %}
+    <div class="alert alert-warn" role="status">
+      {{ ui.icon('alert-triangle', sz=20) }}
+      <div class="alert-content">
+        <strong>Demonstration data:</strong> This build starts with built-in sample data so everything works out of the box. Metrics below reflect that synthetic dataset rather than a real-world study.
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 1. Intended Purpose & Boundaries -->
+  <section class="u-mb-md">
+    <h2>1. Intended Purpose &amp; Limits</h2>
+    <p>MindGuard is a private reflection and wellbeing screening aid built to help you notice patterns across your writing, mood, stress, and sleep.</p>
+    <div class="alert alert-info u-mt-xs">
+      {{ ui.icon('info', sz=18) }}
+      <div class="alert-content">
+        <strong>Not a diagnosis:</strong> MindGuard does not diagnose depression, bipolar disorder, or any medical condition, and never replaces talking with a qualified healthcare professional.
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. How the Scoring Pipeline Works -->
+  <section class="u-mb-md">
+    <h2>2. How Your Score Is Calculated</h2>
+    <ol class="u-pl-sm u-text-sm u-lh-relaxed u-mb-sm">
+      <li><strong>Text Pattern Classifier:</strong> Local TF-IDF n-grams (1–2 words, {{ m.meta.features }} features) and a linear logistic model estimate how strongly your note resembles distress language.</li>
+      <li><strong>Transparent Word Highlights:</strong> Exact linear log-odds contributions determine which phrases are highlighted — never a black-box guess.</li>
+      <li><strong>Tone Words &amp; Crisis Safety Check:</strong> Word-list checks spot fatigue, strain, or grounding words. Crisis phrases intentionally err on the side of caution so support links show right away.</li>
+      <li><strong>Combined Estimate:</strong> A weighted blend combines text cues with your mood, stress, and sleep ratings.</li>
+    </ol>
+
+    <div class="table-responsive u-w-max-md u-mb-sm">
+      <table class="clinical-table">
+        <thead>
+          <tr>
+            <th>Signal Indicator</th>
+            <th>Default Fusion Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for k, v in weights %}
+            <tr>
+              <td>{{ k|capitalize }}</td>
+              <td><strong>{{ (v * 100)|int }}%</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <small class="u-text-muted u-display-block">When optional variables (acute stress, sleep duration) are omitted, remaining signal weights are automatically renormalized. Triage thresholds: Low &lt; 30 ≤ Moderate &lt; 55 ≤ Elevated &lt; 75 ≤ High. High-priority crisis language forces a High designation.</small>
+  </section>
+
+  <!-- 3. Quantitative Evaluation Metrics -->
+  <section class="u-mb-md">
+    <h2>3. Quantitative Evaluation Metrics ({{ m.meta.data_source }})</h2>
+    <p class="u-text-sm u-text-muted u-mb-xs">
+      Evaluated using a stratified {{ m.meta.n_train }} train / {{ m.meta.n_test }} test partition, trained on {{ m.meta.trained_at }}. 5-fold cross-validated F1 score: <strong>{{ m.metrics.cv_f1_mean }} ± {{ m.metrics.cv_f1_std }}</strong>.
+    </p>
+
+    <div class="table-responsive">
+      <table class="clinical-table">
+        <thead>
+          <tr>
+            <th>Model Architecture</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1 Score</th>
+            <th>ROC AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, s in m.metrics.comparison %}
+            <tr>
+              <td class="u-fw-semibold">{{ name }}</td>
+              <td>{{ s.accuracy }}</td>
+              <td>{{ s.precision }}</td>
+              <td>{{ s.recall }}</td>
+              <td>{{ s.f1 }}</td>
+              <td>{{ s.auc }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Extensions to Academic Literature -->
+  <section class="u-mb-md">
+    <h2>4. Extension of Foundational Literature</h2>
+    <div class="table-responsive u-mb-sm">
+      <table class="clinical-table">
+        <thead>
+          <tr>
+            <th>Limitation in Prediction-Only Papers</th>
+            <th>Capabilities in MindGuard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Static single-modality text classification</td>
+            <td>Fuses narrative text with mood ratings, stress indices, and sleep hours into a standardized 4-tier triage index.</td>
+          </tr>
+          <tr>
+            <td>Black-box decisions without accountability</td>
+            <td>Exact closed-form token attribution, transparent highlight legends, and additive contribution score decomposition.</td>
+          </tr>
+          <tr>
+            <td>No personalized clinical next steps</td>
+            <td>Evidence-backed therapeutic interventions, autonomic HRV breathing pacer, and CBT restructuring modules.</td>
+          </tr>
+          <tr>
+            <td>No longitudinal surveillance</td>
+            <td>Longitudinal trend charts, rolling moving averages, regression slopes, and table-view toggles.</td>
+          </tr>
+          <tr>
+            <td>Unprotected storage of personal health narratives</td>
+            <td>Scrypt key derivation, AES-128-CBC field encryption at rest, rate limiting, and immutable audit logs.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="u-text-xs u-text-muted">
+      <strong>Academic Citation:</strong> S. Zhou and M. Mohd, "Depression Detection on Social Media: An Explainable Deep Learning Approach," IEEE Access, vol. 13, pp. 63284–63297, 2025, doi: 10.1109/ACCESS.2025.3559170.
+    </p>
+  </section>
+
+  <!-- 5. Known Limitations & Safety Guardrails -->
+  <section>
+    <h2>5. What This Model Misses</h2>
+    <ul class="u-pl-sm u-text-sm u-lh-relaxed u-text-ink u-mb-0">
+      <li><strong>Language Limits:</strong> Trained primarily on English text; non-English writing or code-mixed expressions are scored less reliably.</li>
+      <li><strong>Sarcasm &amp; Context:</strong> Dry humor, song lyrics, or talking about someone else's experience can skew individual word weights.</li>
+      <li><strong>Statistical Patterns Only:</strong> Highlighted phrases show statistical weightings from training examples, not a clinical conclusion.</li>
+      <li><strong>Not Emergency Monitoring:</strong> MindGuard does not alert emergency services automatically. In an urgent situation, call 112 or Tele-MANAS (14416).</li>
+    </ul>
+  </section>
+</article>
+{% endblock %}

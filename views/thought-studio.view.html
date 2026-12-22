@@ -1,0 +1,193 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Thought Challenger Studio · {{ app_name }}{% endblock %}
+{% block pagename %}Thought Studio{% endblock %}
+
+{% block content %}
+<section class="section-block" id="cbt-studio" aria-labelledby="cbt-title">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <h1 id="cbt-title">Thought Challenger Studio</h1>
+      <p>Step back from a heavy thought, spot any thinking traps it leans on, and test it against what you actually know.</p>
+    </div>
+    <div>
+      <a href="/dashboard" class="btn btn-secondary btn-sm">Back to overview</a>
+    </div>
+  </div>
+
+  <!-- 3-Step Protocol Stepper -->
+  {{ ui.stepper(['Notice the thought', 'Spot thinking traps', 'Check the evidence'], 0, 'cbt-stepper') }}
+
+  <!-- Step 1: Automatic Thought Capture -->
+  <article class="clinical-card" id="cbt-step-1" aria-labelledby="step1-title">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <span class="u-text-xs u-text-brand u-fw-semibold">Step 1 of 3</span>
+        <h2 id="step1-title">What is the thought on your mind?</h2>
+        <p>Write down the exact sentence or worry looping in your head right now.</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="cbt-thought-input">
+        <span>Automatic thought</span>
+      </label>
+      <textarea id="cbt-thought-input" class="form-textarea" rows="4" aria-describedby="cbt-step1-hint cbt-step1-error" placeholder="e.g. If I don't ace this exam, my entire semester is ruined..."></textarea>
+      <p class="form-hint" id="cbt-step1-hint">Write it just as it sounds inside your head — no need to polish it.</p>
+      <p class="form-error u-display-none" id="cbt-step1-error" role="alert">Please enter a thought before moving to the next step.</p>
+    </div>
+
+    <div class="u-flex u-justify-end u-gap-xs u-mt-md">
+      <button type="button" id="cbt-to-step-2" class="btn btn-primary">
+        <span>Look for thinking traps</span>
+        {{ ui.icon('chevron-right', sz=14) }}
+      </button>
+    </div>
+  </article>
+
+  <!-- Step 2: Cognitive Distortion Identification -->
+  <article class="clinical-card u-display-none" id="cbt-step-2" aria-labelledby="step2-title">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <span class="u-text-xs u-text-brand u-fw-semibold">Step 2 of 3</span>
+        <h2 id="step2-title">Notice Thinking Traps</h2>
+        <p>When stress runs high, our minds jump to quick shortcuts. Pick any patterns that sound familiar here:</p>
+      </div>
+    </div>
+
+    <div class="distortions-grid">
+      <button type="button" class="distortion-card" data-distortion="Catastrophizing" aria-pressed="false">
+        <span class="distortion-card-head">
+          <span class="distortion-card-title">Catastrophizing</span>
+          <span class="distortion-check">Selected</span>
+        </span>
+        <span class="distortion-card-desc">Anticipating the worst possible outcome while underestimating realistic probabilities and coping resources.</span>
+      </button>
+
+      <button type="button" class="distortion-card" data-distortion="All-or-Nothing" aria-pressed="false">
+        <span class="distortion-card-head">
+          <span class="distortion-card-title">All-or-Nothing Thinking</span>
+          <span class="distortion-check">Selected</span>
+        </span>
+        <span class="distortion-card-desc">Viewing complex scenarios in black-and-white absolutes: any imperfection is interpreted as total defeat.</span>
+      </button>
+
+      <button type="button" class="distortion-card" data-distortion="Mind Reading" aria-pressed="false">
+        <span class="distortion-card-head">
+          <span class="distortion-card-title">Mind Reading</span>
+          <span class="distortion-check">Selected</span>
+        </span>
+        <span class="distortion-card-desc">Assuming colleagues, peers, or instructors hold negative evaluations without verifiable empirical evidence.</span>
+      </button>
+
+      <button type="button" class="distortion-card" data-distortion="Emotional Reasoning" aria-pressed="false">
+        <span class="distortion-card-head">
+          <span class="distortion-card-title">Emotional Reasoning</span>
+          <span class="distortion-check">Selected</span>
+        </span>
+        <span class="distortion-card-desc">Concluding that because a feeling of anxiety or inadequacy is strong, it must accurately reflect objective reality.</span>
+      </button>
+
+      <button type="button" class="distortion-card" data-distortion="Overgeneralization" aria-pressed="false">
+        <span class="distortion-card-head">
+          <span class="distortion-card-title">Overgeneralization</span>
+          <span class="distortion-check">Selected</span>
+        </span>
+        <span class="distortion-card-desc">Taking a single isolated setback or difficult day as definitive proof of a permanent negative trajectory.</span>
+      </button>
+
+      <button type="button" class="distortion-card" data-distortion="Should Statements" aria-pressed="false">
+        <span class="distortion-card-head">
+          <span class="distortion-card-title">Should Statements</span>
+          <span class="distortion-check">Selected</span>
+        </span>
+        <span class="distortion-card-desc">Imposing rigid, punitive rules (“I should never make mistakes”, “I must always be composed”).</span>
+      </button>
+    </div>
+
+    <div class="u-flex u-justify-between u-gap-xs u-mt-md">
+      <button type="button" id="cbt-back-to-1" class="btn btn-secondary">
+        {{ ui.icon('arrow-left', sz=14) }}
+        <span>Back</span>
+      </button>
+      <button type="button" id="cbt-to-step-3" class="btn btn-primary">
+        <span>Check the evidence</span>
+        {{ ui.icon('chevron-right', sz=14) }}
+      </button>
+    </div>
+  </article>
+
+  <!-- Step 3: Evidence Evaluation -->
+  <article class="clinical-card u-display-none" id="cbt-step-3" aria-labelledby="step3-title">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <span class="u-text-xs u-text-brand u-fw-semibold">Step 3 of 3</span>
+        <h2 id="step3-title">Check the Evidence</h2>
+        <p>Look at this thought gently and honestly, as if checking the facts for a friend:</p>
+      </div>
+    </div>
+
+    <div class="u-flex-col u-gap-sm">
+      <div class="form-group">
+        <label class="form-label" for="cbt-ev-for">
+          <span>What makes this thought feel true right now?</span>
+        </label>
+        <input type="text" id="cbt-ev-for" class="form-input" placeholder="e.g. I struggled to finish yesterday's assignment on time">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cbt-ev-against">
+          <span>What facts point in a gentler direction?</span>
+        </label>
+        <input type="text" id="cbt-ev-against" class="form-input" placeholder="e.g. My instructor gave positive feedback last week, and I caught up before">
+      </div>
+
+      <div class="form-group u-mb-0">
+        <label class="form-label" for="cbt-perspective">
+          <span>What kind, honest thing would you tell a close friend?</span>
+        </label>
+        <textarea id="cbt-perspective" class="form-textarea" rows="3" placeholder="e.g. This is a heavy week, not a final verdict on what you can do."></textarea>
+      </div>
+    </div>
+
+    <div class="u-flex u-justify-between u-gap-xs u-mt-md">
+      <button type="button" id="cbt-back-to-2" class="btn btn-secondary">
+        {{ ui.icon('arrow-left', sz=14) }}
+        <span>Back</span>
+      </button>
+      <button type="button" id="cbt-generate-reframing" class="btn btn-primary">
+        <span>Build balanced view</span>
+      </button>
+    </div>
+  </article>
+
+  <!-- Step 4: Reframed Perspective Card -->
+  <article class="clinical-card u-display-none" id="cbt-result-card" aria-labelledby="reframe-title">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        {{ ui.badge('low', 'Steadier view') }}
+        <h2 id="reframe-title" class="u-mt-xs">A Steadier Way to See This</h2>
+        <p>A grounded reminder to hold alongside the original worry.</p>
+      </div>
+    </div>
+
+    <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-md u-mb-md">
+      <div class="u-text-xs u-text-muted u-mb-xs">Original Thought</div>
+      <p id="cbt-res-original" class="u-text-muted u-mb-sm"></p>
+
+      <div class="u-text-xs u-text-muted u-mb-xs">Thinking Traps Noticed</div>
+      <div id="cbt-res-distortions" class="u-flex u-flex-wrap u-gap-xs u-mb-sm"></div>
+
+      <div class="u-text-xs u-text-muted u-mb-xs">Balanced Perspective</div>
+      <blockquote id="cbt-res-reframed" class="u-border-left-brand u-pl-md u-text-md u-fw-semibold u-text-ink u-lh-relaxed u-mb-0"></blockquote>
+    </div>
+
+    <div class="u-flex u-flex-wrap u-gap-xs">
+      <button type="button" id="cbt-restart-btn" class="btn btn-secondary btn-sm">Work through another thought</button>
+      <a href="/checkin" class="btn btn-primary btn-sm">Save in a check-in</a>
+      <a href="/dashboard" class="btn btn-secondary btn-sm">Back to overview</a>
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Past Check-ins · {{ app_name }}{% endblock %}
+{% block pagename %}Past Check-ins{% endblock %}
+
+{% block content %}
+<section class="section-block" aria-labelledby="history-heading">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <h1 id="history-heading">Past Check-ins</h1>
+      <p>A quiet log of what you have written, your mood ratings, and the patterns highlighted along the way.</p>
+    </div>
+    <div class="u-flex u-gap-xs u-flex-wrap">
+      <a href="/checkin" class="btn btn-primary btn-sm">
+        {{ ui.icon('sliders', sz=14) }}
+        <span>New check-in</span>
+      </a>
+      <a href="/account" class="btn btn-secondary btn-sm">
+        {{ ui.icon('download', sz=14) }}
+        <span>Download entries</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter by Risk Severity -->
+  <div class="clinical-card dense u-mb-md">
+    <div class="u-flex u-items-center u-justify-between u-flex-wrap u-gap-xs">
+      <span class="u-text-xs u-fw-semibold u-text-muted">Filter by level:</span>
+      <div class="btn-group" role="group" aria-label="Filter by level">
+        <a class="btn btn-sm {% if not level %}active{% endif %}" href="/history">All entries</a>
+        {% for k, v in labels %}
+          <a class="btn btn-sm {% if level == k %}active{% endif %}" href="/history?level={{ k }}">{{ v }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% if rows and rows.length %}
+    <div class="table-responsive">
+      <table class="clinical-table">
+        <thead>
+          <tr>
+            <th scope="col">Date (UTC)</th>
+            <th scope="col">Level</th>
+            <th scope="col">Score</th>
+            <th scope="col">Mood</th>
+            <th scope="col" class="table-col-hide-sm">Main feeling</th>
+            <th scope="col" class="u-text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td class="u-fw-medium">
+                {{ r.created_at.strftime('%d %b %Y, %H:%M') if r.created_at.strftime else r.created_at }}
+              </td>
+              <td>
+                {{ ui.badge(r.risk_level) }}
+                {% if r.crisis_flag %}
+                  <span class="badge lvl-high u-ml-xs">Crisis</span>
+                {% endif %}
+              </td>
+              <td>
+                <strong>{{ r.risk_score|round(0)|int }}</strong><small class="u-text-xs u-text-muted">/100</small>
+              </td>
+              <td>{{ r.mood }}/5</td>
+              <td class="table-col-hide-sm">
+                <span class="chip">{{ (r.dominant_emotion or 'Neutral')|capitalize }}</span>
+              </td>
+              <td class="u-text-right">
+                <a href="/checkin/{{ r.id }}" class="btn btn-secondary btn-sm">Open entry</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pages > 1 %}
+      <nav class="u-flex u-justify-center u-items-center u-gap-sm u-mt-md" aria-label="Pagination">
+        {% if page > 1 %}
+          <a class="btn btn-secondary btn-sm" href="/history?page={{ page-1 }}{% if level %}&level={{ level }}{% endif %}">Previous</a>
+        {% endif %}
+        <span class="u-text-xs u-text-muted u-font-mono">Page {{ page }} of {{ pages }} ({{ total }} total)</span>
+        {% if page < pages %}
+          <a class="btn btn-secondary btn-sm" href="/history?page={{ page+1 }}{% if level %}&level={{ level }}{% endif %}">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <div class="clinical-card u-text-center u-p-md">
+      <p class="u-text-muted u-text-sm u-mb-sm">No check-ins match this filter yet.</p>
+      <a href="/checkin" class="btn btn-primary btn-sm">Start new check-in</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

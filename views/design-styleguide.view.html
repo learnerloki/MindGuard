@@ -1,0 +1,207 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Component Styleguide · {{ app_name }}{% endblock %}
+{% block pagename %}Component Styleguide{% endblock %}
+
+{% block content %}
+<section class="section-block" aria-labelledby="styleguide-title">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <div class="u-text-xs u-text-brand u-fw-semibold">MindGuard Design System</div>
+      <h1 id="styleguide-title">Component Styleguide &amp; Palette Tokens</h1>
+      <p>Warm parchment &amp; terracotta tokens, Golden Ratio (1.618) typographic scale, inline SVG icons, and accessible controls.</p>
+    </div>
+  </div>
+
+  <!-- 1. Color Tokens -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>1. Warm Editorial Palette Tokens</h2>
+        <p>Low-glare alabaster, terracotta, and sage contrast pairs — WCAG 2.2 AA compliant in both Light and Dark modes.</p>
+      </div>
+    </div>
+
+    <div class="swatch-grid u-mb-md">
+      <div class="swatch-card swatch-ink"><strong>Ink</strong><br>Warm charcoal</div>
+      <div class="swatch-card swatch-brand"><strong>Brand</strong><br>Terracotta accent</div>
+      <div class="swatch-card swatch-canvas"><strong>Canvas</strong><br>Warm parchment</div>
+      <div class="swatch-card swatch-surface"><strong>Surface</strong><br>Elevated paper</div>
+      <div class="swatch-card swatch-line"><strong>Line</strong><br>Sand hairline</div>
+      <div class="swatch-card swatch-muted"><strong>Muted</strong><br>Warm stone</div>
+    </div>
+
+    <h3 class="u-text-sm u-text-muted u-mb-xs">Wellbeing Support Scale</h3>
+    <div class="swatch-grid">
+      <div class="swatch-card swatch-low"><strong>Low / Steady</strong><br>Sage olive</div>
+      <div class="swatch-card swatch-moderate"><strong>Moderate</strong><br>Warm ochre</div>
+      <div class="swatch-card swatch-elevated"><strong>Elevated</strong><br>Deep clay</div>
+      <div class="swatch-card swatch-high"><strong>High / Support</strong><br>Warm carmine</div>
+    </div>
+  </article>
+
+  <!-- 2. Badges with SVG Icons -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>2. Status Badges</h2>
+        <p>Inline SVG icons paired with text labels, never color alone.</p>
+      </div>
+    </div>
+
+    <div class="u-flex u-flex-wrap u-gap-sm u-items-center">
+      {{ ui.badge('low', 'Level: Steady') }}
+      {{ ui.badge('moderate', 'Level: Moderate') }}
+      {{ ui.badge('elevated', 'Level: Elevated') }}
+      {{ ui.badge('high', 'Level: High') }}
+      <span class="chip">Standard Chip</span>
+    </div>
+  </article>
+
+  <!-- 3. Inline SVG Icon Set -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>3. Inline SVG Icon Set</h2>
+        <p>Zero CDN dependencies, inline vectors via Nunjucks macro.</p>
+      </div>
+    </div>
+
+    <div class="swatch-grid u-text-center">
+      {% for ic in ['shield','activity','heart','alert-circle','alert-triangle','check-circle','info','clock','calendar','user','lock','logout','file-text','sliders','wind','brain','eye','eye-off','sun','moon','monitor','download','trash-2','trending-up','trending-down','minus','chevron-right','arrow-left','rotate-ccw','phone','menu'] %}
+        <div class="u-bg-surface-alt u-border-subtle u-border-radius-sm u-p-sm">
+          <div class="u-text-brand u-mb-xs">
+            {{ ui.icon(ic, sz=22) }}
+          </div>
+          <code class="u-text-xs u-text-muted">{{ ic }}</code>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <!-- 4. Stat Tiles & Alerts -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>4. Metric Stats &amp; Alerts</h2>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      {{ ui.stat('Check-in Score', '24/100', 'Steady range', 'down') }}
+      {{ ui.stat('Stress Level', 'Level 2', 'Mild strain', 'flat') }}
+      {{ ui.stat('Sleep Rest', '7.5 hrs', 'Restorative sleep') }}
+    </div>
+
+    {{ ui.alert('ok', 'Your check-in has been encrypted and saved to your journal.', 'Saved') }}
+    {{ ui.alert('warn', 'Your recent check-ins show slightly higher strain compared to last week.', 'Gentle check-in note') }}
+    {{ ui.alert('crisis', 'Crisis wording noticed. High priority support and 24/7 helplines are shown right away.', 'Immediate Support') }}
+  </article>
+
+  <!-- 5. Stepper -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>5. Guided Stepper</h2>
+      </div>
+    </div>
+
+    {{ ui.stepper(['Notice the thought', 'Spot thinking traps', 'Check the evidence'], 1) }}
+  </article>
+
+  <!-- 6. Contribution Bars & Data Tables -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>6. Score Breakdown Bars &amp; Tables</h2>
+      </div>
+    </div>
+
+    <div class="u-w-max-md u-mb-md">
+      <div class="bar-row">
+        <span class="bar-label">Language in reflection</span>
+        <span class="bar-track">{{ ui.progress_bar(48, 'brand') }}</span>
+        <span class="bar-val">48 pts</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Mood rating</span>
+        <span class="bar-track">{{ ui.progress_bar(25, 'moderate') }}</span>
+        <span class="bar-val">25 pts</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Words showing steadiness</span>
+        <span class="bar-track">{{ ui.progress_bar(14, 'low') }}</span>
+        <span class="bar-val">14 pts</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="clinical-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Level</th>
+            <th>Score</th>
+            <th>Mood</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>04 Nov 2026, 14:30</td>
+            <td>{{ ui.badge('low') }}</td>
+            <td><strong>22</strong>/100</td>
+            <td>4/5</td>
+            <td><a href="#">Inspect</a></td>
+          </tr>
+          <tr>
+            <td>03 Nov 2026, 09:15</td>
+            <td>{{ ui.badge('moderate') }}</td>
+            <td><strong>46</strong>/100</td>
+            <td>3/5</td>
+            <td><a href="#">Inspect</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- 7. Buttons & Form Controls -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>7. Buttons &amp; Form Controls</h2>
+      </div>
+    </div>
+
+    <div class="u-flex u-flex-wrap u-gap-xs u-items-center u-mb-md">
+      <button type="button" class="btn btn-primary">Primary Action</button>
+      <button type="button" class="btn btn-secondary">Secondary Action</button>
+      <button type="button" class="btn btn-outline">Outline Action</button>
+      <button type="button" class="btn btn-crisis">Crisis Response</button>
+      <button type="button" class="btn btn-secondary btn-sm">Small Button</button>
+      <div class="btn-group">
+        <button type="button" class="btn btn-sm active">7D</button>
+        <button type="button" class="btn btn-sm">14D</button>
+        <button type="button" class="btn btn-sm">30D</button>
+        <button type="button" class="btn btn-sm">All</button>
+      </div>
+    </div>
+
+    <div class="grid-2col">
+      <div class="form-group">
+        <label class="form-label" for="sg-input">Standard Text Input</label>
+        <input type="text" id="sg-input" class="form-input" placeholder="e.g. Alex">
+      </div>
+      <div class="slider-group">
+        <div class="form-label">
+          <label for="sg-range">Range Slider with Readout</label>
+          <span class="slider-val-readout" id="sg-range-val">7.0 hrs</span>
+        </div>
+        <input type="range" class="form-range" id="sg-range" min="0" max="14" step="0.5" value="7.0" data-unit=" hrs">
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

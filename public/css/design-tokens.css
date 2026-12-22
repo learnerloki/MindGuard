@@ -1,0 +1,205 @@
+/**
+ * MindGuard Clinical Design System Tokens
+ * Anthropic-inspired warm editorial palette, Golden Ratio (phi = 1.618) typography & spacing,
+ * and WCAG 2.2 AA verified contrast pairs across Light (default) & Dark modes.
+ */
+:root {
+  /* Color Palette - Warm Parchment & Editorial Earth (Light Default) */
+  --ink: #141413;
+  --brand: #A94B2B;           /* Warm Terracotta (5.63:1 w/ #FFFFFF, 5.35:1 on #FAF9F5) */
+  --brand-hover: #8F3D21;
+  --brand-light: #F9EDE8;
+  --brand-border: #E8C5B8;
+  --on-brand: #FFFFFF;
+
+  --canvas: #FAF9F5;          /* Warm Alabaster Paper */
+  --surface: #FFFDF9;         /* Soft Warm Ivory Paper */
+  --surface-alt: #F2EFE7;     /* Warm Oatmeal Surface */
+  --surface-elevated: #FFFDF9;
+  --surface-hover: #E9E5DA;
+  --nav-bg: rgba(250, 249, 245, 0.94);
+
+  --line: #E4E0D5;
+  --line-strong: #CCC7B8;
+  --muted: #595650;           /* Warm Stone (7.31:1 on #FFFFFF) */
+  --muted-light: #757169;
+
+  /* Clinical Triage Risk Levels (Harmonized Earth Tones, WCAG AA >= 5.2:1) */
+  --low: #3B6342;             /* Calm Sage Olive */
+  --low-bg: #EDF3ED;
+  --low-border: #BDD3C0;
+
+  --moderate: #85560F;        /* Warm Ochre */
+  --moderate-bg: #FBF3E2;
+  --moderate-border: #E6CE9E;
+
+  --elevated: #A64624;        /* Deep Clay */
+  --elevated-bg: #FBEFE8;
+  --elevated-border: #EBC3B4;
+
+  --high: #A32424;            /* Clinical Carmine */
+  --high-hover: #861B1B;
+  --crisis-fill: #A32424;
+  --high-bg: #FCECEC;
+  --high-border: #EBB5B5;
+
+  /* Domain-specific Semantic Colors */
+  --protect: #3B6342;         /* Sage Protective */
+  --slate: #557899;           /* Muted Editorial Slate */
+  --focus-ring: #A94B2B;
+
+  /* Non-Generic Editorial & Accessible Typography (100% Self / CSP-safe) */
+  --font-serif: 'Newsreader', 'Sitka Display', 'Sitka Text', 'Constantia', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Atkinson Hyperlegible', 'Segoe UI Variable Text', 'Corbel', 'Candara', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', SFMono-Regular, Menlo, monospace;
+
+  /* Golden Ratio Type Scale (phi = 1.618, smoothed with sqrt(phi) = 1.272) */
+  --text-xs: 0.786rem;        /* ~12.6px */
+  --text-sm: 0.875rem;        /* 14px (UI controls & tables) */
+  --text-base: 1rem;          /* 16px (Base reading) */
+  --text-md: 1.272rem;        /* ~20.35px (sqrt(phi)) */
+  --text-lg: 1.618rem;        /* ~25.9px (phi) */
+  --text-xl: 2.058rem;        /* ~32.9px (phi * sqrt(phi)) */
+  --text-2xl: 2.618rem;       /* ~41.9px (phi^2) */
+  --text-3xl: 3.33rem;        /* ~53.3px */
+
+  --leading-tight: 1.236;     /* 2 / phi */
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.618;   /* Golden Ratio prose leading */
+
+  /* Layout & Sizing */
+  --sidebar-w: 252px;
+  --sidebar-collapsed-w: 72px;
+  --topbar-h: 64px;
+  --container-max: 1280px;
+  --page-padding: clamp(1rem, 3.2vw, 2.75rem);
+
+  /* Fibonacci / Golden Spacing Scale */
+  --space-xs: 0.3125rem;          /* 5px */
+  --space-tight: 0.5rem;          /* 8px */
+  --space-comfortable: 0.8125rem; /* 13px */
+  --space-loose: 1.3125rem;       /* 21px */
+  --space-page: 2.125rem;         /* 34px */
+  --section-padding: 3.4375rem;   /* 55px */
+  --section-gap: 3.4375rem;       /* 55px */
+
+  /* Structural Geometry */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  --border-subtle: 1px solid var(--line);
+  --border-strong: 1px solid var(--line-strong);
+
+  /* Touch Targets */
+  --touch-min: 44px;
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Disabled States */
+  --disabled-bg: var(--surface-alt);
+  --disabled-text: var(--muted-light);
+  --disabled-border: var(--line);
+}
+
+/* Dark Mode Tokens - Warm Charcoal Inkwell */
+[data-theme="dark"] {
+  --ink: #F5F4EF;
+  --brand: #E08363;           /* Luminous Terracotta (6.67:1 w/ #141413, 6.17:1 on #1C1C1A) */
+  --brand-hover: #EB9A7E;
+  --brand-light: rgba(224, 131, 99, 0.14);
+  --brand-border: rgba(224, 131, 99, 0.36);
+  --on-brand: #141413;
+
+  --canvas: #141413;
+  --surface: #1C1C1A;
+  --surface-alt: #252421;
+  --surface-elevated: #2A2925;
+  --surface-hover: #2E2D29;
+  --nav-bg: rgba(28, 28, 26, 0.94);
+
+  --line: #32302B;
+  --line-strong: #47443E;
+  --muted: #B2ADA2;           /* 7.63:1 on #1C1C1A */
+  --muted-light: #C8C3B8;
+
+  --low: #98B37C;             /* Soft Sage */
+  --low-bg: rgba(152, 179, 124, 0.14);
+  --low-border: rgba(152, 179, 124, 0.36);
+
+  --moderate: #E6B55C;
+  --moderate-bg: rgba(230, 181, 92, 0.14);
+  --moderate-border: rgba(230, 181, 92, 0.36);
+
+  --elevated: #E68A5C;
+  --elevated-bg: rgba(230, 138, 92, 0.14);
+  --elevated-border: rgba(230, 138, 92, 0.36);
+
+  --high: #F07575;
+  --high-hover: #F58F8F;
+  --crisis-fill: #C43636;
+  --high-bg: rgba(240, 117, 117, 0.14);
+  --high-border: rgba(240, 117, 117, 0.38);
+
+  --protect: #98B37C;
+  --slate: #82A8CE;
+  --focus-ring: #E08363;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #F5F4EF;
+    --brand: #E08363;
+    --brand-hover: #EB9A7E;
+    --brand-light: rgba(224, 131, 99, 0.14);
+    --brand-border: rgba(224, 131, 99, 0.36);
+    --on-brand: #141413;
+
+    --canvas: #141413;
+    --surface: #1C1C1A;
+    --surface-alt: #252421;
+    --surface-elevated: #2A2925;
+    --surface-hover: #2E2D29;
+    --nav-bg: rgba(28, 28, 26, 0.94);
+
+    --line: #32302B;
+    --line-strong: #47443E;
+    --muted: #B2ADA2;
+    --muted-light: #C8C3B8;
+
+    --low: #98B37C;
+    --low-bg: rgba(152, 179, 124, 0.14);
+    --low-border: rgba(152, 179, 124, 0.36);
+
+    --moderate: #E6B55C;
+    --moderate-bg: rgba(230, 181, 92, 0.14);
+    --moderate-border: rgba(230, 181, 92, 0.36);
+
+    --elevated: #E68A5C;
+    --elevated-bg: rgba(230, 138, 92, 0.14);
+    --elevated-border: rgba(230, 138, 92, 0.36);
+
+    --high: #F07575;
+    --high-hover: #F58F8F;
+    --crisis-fill: #C43636;
+    --high-bg: rgba(240, 117, 117, 0.14);
+    --high-border: rgba(240, 117, 117, 0.38);
+
+    --protect: #98B37C;
+    --slate: #82A8CE;
+    --focus-ring: #E08363;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

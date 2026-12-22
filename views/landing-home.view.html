@@ -1,0 +1,269 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}{{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- 1. GOLDEN RATIO HERO SECTION (61.8% / 38.2%) -->
+<section class="home-hero-section section-block" aria-labelledby="hero-heading">
+  <div class="home-hero-grid">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Personal wellbeing journal</p>
+
+      <h1 class="hero-main-title" id="hero-heading">
+        A steadier way to check in with yourself
+      </h1>
+
+      <p class="lead">
+        Write through what is weighing on you, see what shapes your stress and sleep patterns, and take one small grounded step at a time.
+      </p>
+
+      <div class="hero-actions">
+        {% if user %}
+          <a href="/checkin" class="btn btn-primary">
+            {{ ui.icon('sliders', sz=16) }}
+            <span>Start a check-in</span>
+          </a>
+          <a href="/dashboard" class="btn btn-secondary">
+            {{ ui.icon('activity', sz=16) }}
+            <span>Open overview</span>
+          </a>
+        {% else %}
+          <a href="/register" class="btn btn-primary">
+            {{ ui.icon('user', sz=16) }}
+            <span>Start a private check-in</span>
+          </a>
+          <a href="/breathing" class="btn btn-secondary">
+            {{ ui.icon('wind', sz=16) }}
+            <span>Try breathing pacer</span>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="hero-footnote">
+        <span class="hero-inline">
+          {{ ui.icon('lock', sz=13) }} Private &amp; encrypted
+        </span>
+        <span class="hero-inline">
+          {{ ui.icon('file-text', sz=13) }} <a href="/model">How it works</a>
+        </span>
+        <span class="hero-inline">
+          {{ ui.icon('phone', sz=13) }} Tele-MANAS 14416 · Emergency 112
+        </span>
+      </div>
+    </div>
+
+    <!-- Right Side (38.2%): Annotated Reflection Preview -->
+    <aside class="hero-preview" aria-label="Sample reflection preview">
+      <div class="preview-card">
+        <div class="preview-header">
+          <div>
+            <span class="preview-tag u-display-block">Sample reflection insight</span>
+            {{ ui.badge('moderate', 'Moderate · Level 2') }}
+          </div>
+          <span class="preview-score">42<small class="u-text-xs u-text-muted u-fw-normal">/100</small></span>
+        </div>
+
+        <div class="preview-excerpt">
+          “Exams have left me <mark class="phrase-highlight">exhausted</mark> and <mark class="phrase-highlight">anxious</mark> about deadlines, though <mark class="phrase-protect">talking with a friend</mark> and getting <mark class="phrase-protect">rest</mark> helped today.”
+        </div>
+
+        <div class="preview-bars">
+          <div class="bar-row-stacked">
+            <div class="bar-row-stacked-head">
+              <span class="bar-label">Words adding weight</span>
+              <span class="bar-val">68%</span>
+            </div>
+            <span class="bar-track">{{ ui.progress_bar(68, 'high') }}</span>
+          </div>
+          <div class="bar-row-stacked">
+            <div class="bar-row-stacked-head">
+              <span class="bar-label">Steadying buffers</span>
+              <span class="bar-val">22%</span>
+            </div>
+            <span class="bar-track">{{ ui.progress_bar(22, 'low') }}</span>
+          </div>
+        </div>
+        <p class="preview-note">Every check-in highlights the exact phrases that raised or softened your estimate.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 2. WHERE TO START (CONTAINED WARM OATMEAL BAND) -->
+<section class="section-block editorial-band-alt" aria-labelledby="begin-heading">
+  <div class="section-header-block">
+    <span class="section-label">Where to start</span>
+    <h2 id="begin-heading">Choose what feels helpful right now</h2>
+    <p>Take what you need today — the breathing and thought tools work without creating an account.</p>
+  </div>
+
+  <div class="onboarding-grid">
+    <article class="onboarding-card">
+      <div>
+        <span class="onboarding-step-num">Private journal</span>
+        <h3>Guided Check-in &amp; Trends</h3>
+        <p>Write a short reflection with mood, stress, and sleep ratings. See what shaped your score and follow your patterns over time.</p>
+      </div>
+      <div>
+        {% if user %}
+          <a href="/checkin" class="btn btn-primary btn-sm">Start check-in</a>
+        {% else %}
+          <a href="/register" class="btn btn-primary btn-sm">Create private account</a>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="onboarding-card">
+      <div>
+        <span class="onboarding-step-num">Breathing tool</span>
+        <h3>Breathing &amp; Grounding</h3>
+        <p>Settle your breathing with visual Box (4-4-4-4), 4-7-8, or Coherent (5-5) pacing alongside a 5-4-3-2-1 sensory reset.</p>
+      </div>
+      <div>
+        <a href="/breathing" class="btn btn-secondary btn-sm">
+          <span>Open breathing pacer</span>
+          {{ ui.icon('chevron-right', sz=14) }}
+        </a>
+      </div>
+    </article>
+
+    <article class="onboarding-card">
+      <div>
+        <span class="onboarding-step-num">Thought studio</span>
+        <h3>CBT Thought Challenger</h3>
+        <p>Slow down a spiraling thought in three gentle steps: name it, notice thinking habits, and weigh a fairer perspective.</p>
+      </div>
+      <div>
+        <a href="/cbt" class="btn btn-secondary btn-sm">
+          <span>Open thought studio</span>
+          {{ ui.icon('chevron-right', sz=14) }}
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 3. INTERACTIVE PREVIEW (61.8% / 38.2%) -->
+<section class="section-block" aria-labelledby="sim-heading">
+  <div class="section-header-block">
+    <span class="section-label">Interactive Preview</span>
+    <h2 id="sim-heading">See how sleep and stress move together</h2>
+    <p>Move either slider to preview how daily strain and rest combine into a simple wellbeing estimate.</p>
+  </div>
+
+  <div class="sim-interactive-grid">
+    <div class="sim-controls-card">
+      <div>
+        <div class="form-group">
+          <div class="sim-label-row">
+            <label class="form-label u-mb-0" for="landing-sim-distress">How heavy things feel</label>
+            <strong id="landing-sim-distress-readout" class="slider-val-readout">4 / 5</strong>
+          </div>
+          <input type="range" class="form-range" id="landing-sim-distress" min="1" max="5" step="1" value="4">
+          <div class="sim-hint-row">
+            <span>1: Light</span>
+            <span>3: Wearing on me</span>
+            <span>5: Overwhelming</span>
+          </div>
+        </div>
+
+        <div class="form-group u-mb-0">
+          <div class="sim-label-row">
+            <label class="form-label u-mb-0" for="landing-sim-sleep">Recent sleep duration</label>
+            <strong id="landing-sim-sleep-readout" class="slider-val-readout">5.5 hrs</strong>
+          </div>
+          <input type="range" class="form-range" id="landing-sim-sleep" min="2" max="10" step="0.5" value="5.5">
+          <div class="sim-hint-row">
+            <span>2 hrs (Exhausted)</span>
+            <span>7–8 hrs (Rested)</span>
+            <span>10 hrs</span>
+          </div>
+        </div>
+      </div>
+
+      <details class="clinical-disclosure">
+        <summary>How this estimate is weighted</summary>
+        <div class="clinical-disclosure-body">
+          In full check-ins, MindGuard blends your written reflection (60%), mood (15%), emotional tone (12%), stress (8%), and sleep (5%). Scores under 30 sit in the Low band, 30–54 Moderate, 55–74 Elevated, and 75+ High.
+        </div>
+      </details>
+    </div>
+
+    <!-- Live Output (38.2%) -->
+    <div class="sim-display-card">
+      <div class="sim-gauge-ring-wrap" id="landing-sim-gauge">
+        <svg class="sim-gauge-svg" viewBox="0 0 140 140" aria-hidden="true" focusable="false">
+          <circle class="sim-gauge-track" cx="70" cy="70" r="60"/>
+          <circle id="landing-sim-arc" class="sim-gauge-arc lvl-elevated" cx="70" cy="70" r="60"/>
+        </svg>
+        <div class="sim-gauge-inner">
+          <div class="sim-gauge-score" id="landing-sim-score">69</div>
+          <div class="sim-gauge-denom">/ 100</div>
+        </div>
+      </div>
+
+      <div id="landing-sim-badge" class="u-mb-sm">
+        {{ ui.badge('elevated', 'Elevated strain') }}
+      </div>
+
+      <p id="landing-sim-summary" class="sim-summary">
+        Strain is running high — taking a pause or checking in with someone may help.
+      </p>
+      <p class="sim-hint-text">
+        Try a few minutes of paced breathing, steady rest, or a quiet check-in.
+      </p>
+
+      {% if user %}
+        <a href="/checkin" class="btn btn-primary btn-sm">
+          {{ ui.icon('sliders', sz=14) }}
+          <span>New check-in</span>
+        </a>
+      {% else %}
+        <a href="/register" class="btn btn-primary btn-sm">
+          {{ ui.icon('user', sz=14) }}
+          <span>Create account</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. PRIVACY GUARANTEES & 24/7 CRISIS BANNER -->
+<section class="section-block" aria-label="Privacy guarantees and support helplines">
+  <div class="trust-strip-compact u-mb-md">
+    <div>
+      <div class="trust-item-title">Stays on this server</div>
+      <p class="trust-item-desc">Your reflections are analyzed locally without sending personal writing to outside AI services.</p>
+    </div>
+    <div>
+      <div class="trust-item-title">For your eyes only</div>
+      <p class="trust-item-desc">Your notes are encrypted at rest and can be exported or permanently deleted anytime.</p>
+    </div>
+    <div>
+      <div class="trust-item-title">Open about how it works</div>
+      <p class="trust-item-desc">See what the model looks for, what it misses, and its limits on the <a href="/model">Model Card</a>.</p>
+    </div>
+  </div>
+
+  <div class="crisis-banner-public">
+    <div>
+      <div class="crisis-header">
+        {{ ui.icon('phone', sz=20) }}
+        <strong class="crisis-title">24/7 Support &amp; Crisis Helplines</strong>
+      </div>
+      <p class="crisis-text">
+        MindGuard is a reflection aid, not emergency care. Trained counselors are available 24/7, free and confidential.
+      </p>
+    </div>
+    <div class="crisis-actions">
+      {% for r in crisis_resources %}
+        <a href="tel:{{ r.contact|replace(' ','') }}" class="btn btn-crisis btn-sm">
+          {{ ui.icon('phone', sz=14) }}
+          <span>{{ r.name }}: {{ r.contact }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+{% import "_form-macros.partial.html" as m with context %}
+
+{% block title %}Daily Check-in · {{ app_name }}{% endblock %}
+{% block pagename %}Daily Check-in{% endblock %}
+
+{% block content %}
+<section class="section-block" aria-labelledby="checkin-title">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <h1 id="checkin-title">Daily Check-in</h1>
+      <p>Take two quiet minutes to notice how you are doing today. Your note is encrypted before it is saved.</p>
+    </div>
+  </div>
+
+  {% if errors and errors.length %}
+    <div class="flash flash-err" role="alert">
+      {{ ui.icon('alert-circle', sz=18) }}
+      <div>
+        <strong>Please correct the following:</strong>
+        <ul class="u-mt-xs u-pl-sm u-mb-0">
+          {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Inline Crisis Alert with Direct Dial Links -->
+  <div id="live-crisis-warning" class="alert alert-crisis u-display-none" role="alert" aria-live="assertive">
+    {{ ui.icon('alert-circle', sz=22) }}
+    <div class="alert-content">
+      <strong class="u-text-base">Support is here right now</strong>
+      <p class="u-mt-xs u-mb-xs u-text-sm">
+        Writing through heavy things can bring up a lot. Free, confidential support is available 24 hours a day:
+      </p>
+      <div class="u-flex u-flex-wrap u-gap-xs u-mt-xs">
+        {% for r in crisis_resources %}
+          <a href="tel:{{ r.contact|replace(' ','') }}" class="btn btn-crisis btn-sm">
+            {{ ui.icon('phone', sz=14) }}
+            <span>{{ r.name }}: {{ r.contact }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <form method="post" action="/checkin" id="checkin-form">
+    {{ m.csrf_field() }}
+
+    <!-- Golden Ratio Layout (38.2% Sliders / 61.8% Narrative Reflection) -->
+    <div class="grid-golden-reverse">
+      <!-- Left Column (38.2%): Structured Sliders & Indices -->
+      <div class="clinical-card">
+        <div class="clinical-card-header">
+          <div class="card-title-group">
+            <h2>Today's snapshot</h2>
+            <p>Rate your mood, stress, and sleep.</p>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="form-label">
+            <label for="mood-slider">1. Mood today (1–5)</label>
+            <span class="slider-val-readout" id="mood-slider-val">{{ form.mood or '3' }}/5</span>
+          </div>
+          <input type="range" class="form-range" id="mood-slider" name="mood" min="1" max="5" step="1" value="{{ form.mood or '3' }}" required data-unit="/5">
+          <div class="sim-hint-row">
+            <span>1: Low</span>
+            <span>3: Steady</span>
+            <span>5: Good</span>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="form-label">
+            <label for="stress-slider">2. Stress level (optional)</label>
+            <span class="slider-val-readout" id="stress-slider-val">{{ form.stress or '2' }}/5</span>
+          </div>
+          <input type="range" class="form-range" id="stress-slider" name="stress" min="1" max="5" step="1" value="{{ form.stress or '2' }}" data-unit="/5">
+          <div class="sim-hint-row">
+            <span>1: Calm</span>
+            <span>3: Noticeable</span>
+            <span>5: Heavy</span>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="form-label">
+            <label for="sleep-slider">3. Sleep last night</label>
+            <span class="slider-val-readout" id="sleep-slider-val">{{ form.sleep_hours or '7.0' }} hrs</span>
+          </div>
+          <input type="range" class="form-range" id="sleep-slider" name="sleep_hours" min="0" max="16" step="0.5" value="{{ form.sleep_hours or '7.0' }}" data-unit=" hrs">
+          <div class="sim-hint-row">
+            <span>0 hrs</span>
+            <span>7–8 hrs</span>
+            <span>16 hrs</span>
+          </div>
+        </div>
+
+        <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-sm u-text-xs u-text-muted">
+          <div class="u-flex u-items-center u-gap-xs u-fw-semibold u-text-ink u-mb-xs">
+            {{ ui.icon('lock', sz=14) }}
+            <span>Private &amp; encrypted</span>
+          </div>
+          Your reflection is encrypted at rest before storage.
+        </div>
+      </div>
+
+      <!-- Right Column (61.8%): Free-text Reflection & Live Panel -->
+      <div class="clinical-card">
+        <div class="clinical-card-header">
+          <div class="card-title-group">
+            <h2>Your reflection</h2>
+            <p>Write freely — after you submit, you can see which phrases lifted or eased your score.</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">
+            <label for="checkin-text">What is on your mind today?</label>
+            <span class="u-text-xs u-text-muted u-font-mono">
+              <span id="char-count">0</span> / {{ max_chars }}
+            </span>
+          </div>
+
+          <textarea class="form-textarea journal-textarea" name="text" id="checkin-text" rows="8" minlength="{{ min_chars }}" maxlength="{{ max_chars }}" data-min-chars="{{ min_chars }}" placeholder="Write about what has been weighing on you, how your energy feels, people you talked with, or one small thing that helped..." required>{{ form.text or '' }}</textarea>
+          <p class="form-hint" id="char-status-hint">Minimum {{ min_chars }} characters. A few honest sentences give clearer feedback.</p>
+        </div>
+
+        <!-- Quiet Live-Reflection Panel -->
+        <div id="live-telemetry" class="live-telemetry-box u-display-none" aria-live="polite" aria-atomic="true">
+          <div class="u-flex u-justify-between u-items-center u-text-xs u-fw-semibold u-text-ink">
+            <span id="live-valence-label">Balanced tone</span>
+          </div>
+          <div class="valence-track">
+            {{ ui.progress_bar(50, 'brand', false, 'live-valence-rect') }}
+          </div>
+          <div class="u-text-xs u-text-muted u-mt-xs">Words noticed as you write:</div>
+          <div id="live-keywords" class="live-chips-container"></div>
+        </div>
+
+        <!-- Standardized Prompt Starters -->
+        <div class="u-mt-md">
+          <span class="u-text-xs u-text-muted u-fw-semibold u-display-block">Need a starting point?</span>
+          <div class="prompt-chips-group">
+            <button type="button" class="prompt-chip" data-prompt="Today my energy and sleep felt">Energy &amp; rest</button>
+            <button type="button" class="prompt-chip" data-prompt="Lately, classes and deadlines have felt">Studies &amp; workload</button>
+            <button type="button" class="prompt-chip" data-prompt="One steady moment or kind interaction today was">Something that helped</button>
+            <button type="button" class="prompt-chip" data-prompt="A worry that keeps looping in my head is">Looping worry</button>
+          </div>
+        </div>
+
+        <div class="u-flex u-justify-between u-items-center u-gap-xs u-mt-md u-pt-sm u-border-top-subtle">
+          <a href="/dashboard" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            {{ ui.icon('check-circle', sz=16) }}
+            <span>Save check-in</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}

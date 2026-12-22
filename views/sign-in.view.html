@@ -1,0 +1,65 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+{% import "_form-macros.partial.html" as m with context %}
+
+{% block title %}Sign in · {{ app_name }}{% endblock %}
+{% block pagename %}Sign in{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h1 class="u-text-xl">Welcome back</h1>
+        <p>Sign in to read your private check-ins and wellbeing trends.</p>
+      </div>
+    </div>
+
+    {% if errors and errors.length %}
+      <div class="flash flash-err" role="alert">
+        {{ ui.icon('alert-circle', sz=18) }}
+        <div>
+          {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <form method="post" action="/login" id="login-form">
+      {{ m.csrf_field() }}
+
+      <div class="form-group">
+        <label class="form-label" for="login-email">
+          <span>Account email</span>
+        </label>
+        <input type="email" class="form-input" id="login-email" name="email" value="{{ email or '' }}" autocomplete="email" placeholder="student@university.edu" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="login-password">
+          <span>Password</span>
+        </label>
+        <div class="input-with-action">
+          <input type="password" class="form-input" id="login-password" name="password" autocomplete="current-password" required>
+          <button type="button" class="password-toggle-btn" data-toggle-password="login-password" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary u-w-full u-mt-xs">
+        <span>Sign in</span>
+        {{ ui.icon('chevron-right', sz=14) }}
+      </button>
+    </form>
+
+    <div class="tool-footer">
+      <span class="tool-footer-text">New here? <a href="/register">Create account</a></span>
+      <a href="/resources" class="u-text-xs">Support &amp; helplines</a>
+    </div>
+
+    <div class="auth-trust-note">
+      <strong class="u-text-ink u-display-block u-mb-xs">Demo account credentials</strong>
+      <div>Email: <code>demo@mindguard.local</code></div>
+      <div class="u-mt-xs">Password: <code>DemoPass2026</code></div>
+    </div>
+  </article>
+</div>
+{% endblock %}

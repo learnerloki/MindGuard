@@ -1,0 +1,319 @@
+{% import "_ui-icons.partial.html" as ui %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <script src="/static/js/theme-bootstrap.js?v=11"></script>
+  <link rel="stylesheet" href="/static/css/mindguard-styles.css?v=11">
+  <link rel="icon" type="image/png" href="/static/images/mindguard-brand-logo.png?v=11">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  {% set is_workstation = user and path != '/' and path != '/login' and path != '/register' %}
+
+  {% if is_workstation %}
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <!-- Left Navigation Sidebar (3 Intuitive Groups) -->
+      <aside id="app-sidebar" class="app-sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-header">
+          <a href="/" class="brand-badge" title="MindGuard Home">
+            <div class="brand-icon">
+              <img src="/static/images/mindguard-brand-logo.png?v=11" alt="" class="brand-logo-img" width="40" height="40">
+            </div>
+            <div class="brand-title">
+              <span>MindGuard</span>
+              <span class="brand-sub">Personal Wellbeing</span>
+            </div>
+          </a>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-title">Daily Care</div>
+          <a href="/dashboard" class="nav-link{% if path == '/dashboard' %} active{% endif %}"{% if path == '/dashboard' %} aria-current="page"{% endif %}>
+            {{ ui.icon('activity') }}
+            <span>Overview</span>
+          </a>
+          <a href="/checkin" class="nav-link{% if path == '/checkin' %} active{% endif %}"{% if path == '/checkin' %} aria-current="page"{% endif %}>
+            {{ ui.icon('sliders') }}
+            <span>New check-in</span>
+          </a>
+          <a href="/history" class="nav-link{% if path == '/history' %} active{% endif %}"{% if path == '/history' %} aria-current="page"{% endif %}>
+            {{ ui.icon('calendar') }}
+            <span>Past check-ins</span>
+          </a>
+
+          <div class="nav-section-title">Self-Care Tools</div>
+          <a href="/breathing" class="nav-link{% if path == '/breathing' %} active{% endif %}"{% if path == '/breathing' %} aria-current="page"{% endif %}>
+            {{ ui.icon('wind') }}
+            <span>Breathing sanctuary</span>
+          </a>
+          <a href="/cbt" class="nav-link{% if path == '/cbt' %} active{% endif %}"{% if path == '/cbt' %} aria-current="page"{% endif %}>
+            {{ ui.icon('brain') }}
+            <span>Thought studio</span>
+          </a>
+
+          <div class="nav-section-title">Records &amp; Safety</div>
+          <a href="/resources" class="nav-link{% if path == '/resources' %} active{% endif %}"{% if path == '/resources' %} aria-current="page"{% endif %}>
+            {{ ui.icon('phone') }}
+            <span>Emergency help</span>
+          </a>
+          <a href="/model" class="nav-link{% if path == '/model' %} active{% endif %}"{% if path == '/model' %} aria-current="page"{% endif %}>
+            {{ ui.icon('file-text') }}
+            <span>How it works</span>
+          </a>
+          <a href="/account" class="nav-link{% if path == '/account' %} active{% endif %}"{% if path == '/account' %} aria-current="page"{% endif %}>
+            {{ ui.icon('user') }}
+            <span>Profile &amp; privacy</span>
+          </a>
+
+          {% if user.role == 'admin' %}
+            <div class="nav-section-title">Administration</div>
+            <a href="/admin" class="nav-link{% if path == '/admin' %} active{% endif %}"{% if path == '/admin' %} aria-current="page"{% endif %}>
+              {{ ui.icon('lock') }}
+              <span>Operations overview</span>
+            </a>
+          {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="hotline-banner">
+            <div>Tele-MANAS: <b>14416</b></div>
+            <div>Emergency: <b>112</b></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Top Header -->
+      <div class="app-main">
+        <header class="app-topbar" role="banner">
+          <div class="topbar-left">
+            <button type="button" id="sidebar-toggle-btn" class="sidebar-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="app-sidebar">
+              {{ ui.icon('menu', sz=20) }}
+            </button>
+            <div class="page-breadcrumb">
+              <span>MindGuard</span>
+              <span>/</span>
+              <span class="current">{% block pagename %}Personal Space{% endblock %}</span>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <span class="session-timer-badge" id="session-timer-display" title="Active session timer">
+              {{ ui.icon('clock', sz=13) }}
+              <span id="session-time">15:00</span>
+            </span>
+
+            <button type="button" id="stealth-toggle-btn" class="btn btn-secondary btn-sm" title="Privacy veil (Hotkey: Esc)" aria-label="Activate privacy veil">
+              {{ ui.icon('eye-off', sz=14) }}
+              <span class="btn-label-hide-sm">Privacy veil</span>
+            </button>
+
+            <button type="button" id="theme-toggle-btn" class="btn btn-secondary btn-sm" title="Toggle theme (Light / Dark / System)" aria-label="Toggle color theme" aria-pressed="false">
+              <span id="theme-icon-wrap" class="u-display-inline-flex">{{ ui.icon('sun', sz=14) }}</span>
+              <span id="theme-label" class="btn-label-hide-sm">Light</span>
+            </button>
+
+            <a href="/account" class="user-menu-pill" title="Signed in as {{ user.display_name or user.email }}" aria-label="Account profile: {{ user.display_name or user.email }}">
+              {{ ui.icon('user', sz=15) }}
+              <span>{{ user.display_name or user.email }}</span>
+            </a>
+
+            <form method="post" action="/logout" class="u-mb-0 u-display-inline-flex">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <button type="submit" class="btn btn-secondary btn-sm" title="Sign out" aria-label="Sign out">
+                {{ ui.icon('logout', sz=14) }}
+                <span class="btn-label-hide-sm">Sign out</span>
+              </button>
+            </form>
+          </div>
+        </header>
+
+        <main id="main-content" class="main-viewport" role="main">
+  {% else %}
+    <div class="public-shell">
+      <header class="public-nav" role="banner">
+        <div class="public-nav-inner">
+          <a href="/" class="public-nav-brand" title="MindGuard Home">
+            <div class="public-brand-logo">
+              <img src="/static/images/mindguard-brand-logo.png?v=11" alt="" class="brand-logo-img" width="36" height="36">
+            </div>
+            <div class="public-brand-text">
+              <span class="public-brand-name">MindGuard</span>
+              <span class="public-brand-sub">Personal Wellbeing</span>
+            </div>
+          </a>
+
+          <nav class="public-nav-links" aria-label="Public Navigation">
+            <a href="/" class="public-nav-link{% if path == '/' %} active{% endif %}"{% if path == '/' %} aria-current="page"{% endif %}>Overview</a>
+            <a href="/breathing" class="public-nav-link{% if path == '/breathing' %} active{% endif %}"{% if path == '/breathing' %} aria-current="page"{% endif %}>Breathing Pacer</a>
+            <a href="/cbt" class="public-nav-link{% if path == '/cbt' %} active{% endif %}"{% if path == '/cbt' %} aria-current="page"{% endif %}>CBT Studio</a>
+            <a href="/model" class="public-nav-link{% if path == '/model' %} active{% endif %}"{% if path == '/model' %} aria-current="page"{% endif %}>How It Works</a>
+          </nav>
+
+          <div class="public-nav-actions">
+            <a href="/resources" class="public-helpline-pill" title="24/7 Support Directory">
+              {{ ui.icon('phone', sz=13) }}
+              <span>Help · 14416</span>
+            </a>
+
+            <button type="button" id="theme-toggle-btn" class="btn btn-secondary btn-sm" title="Toggle theme (Light / Dark / System)" aria-label="Toggle color theme" aria-pressed="false">
+              <span id="theme-icon-wrap" class="u-display-inline-flex">{{ ui.icon('sun', sz=14) }}</span>
+              <span id="theme-label" class="btn-label-hide-sm">Light</span>
+            </button>
+
+            {% if user %}
+              <a href="/dashboard" class="btn btn-primary btn-sm">
+                {{ ui.icon('activity', sz=14) }}
+                <span>Dashboard</span>
+              </a>
+              <form method="post" action="/logout" class="u-mb-0 u-display-inline-flex">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button type="submit" class="btn btn-secondary btn-sm" title="Sign out">
+                  <span>Sign out</span>
+                </button>
+              </form>
+            {% else %}
+              <a href="/login" class="btn btn-secondary btn-sm public-nav-signin">Sign in</a>
+              <a href="/register" class="btn btn-primary btn-sm">Get started</a>
+            {% endif %}
+
+            <button type="button" id="public-menu-toggle" class="public-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="public-mobile-drawer">
+              {{ ui.icon('menu', sz=20) }}
+            </button>
+          </div>
+        </div>
+
+        <nav id="public-mobile-drawer" class="public-mobile-drawer" aria-label="Mobile Public Navigation">
+          <a href="/" class="public-nav-link{% if path == '/' %} active{% endif %}"{% if path == '/' %} aria-current="page"{% endif %}>Overview</a>
+          <a href="/breathing" class="public-nav-link{% if path == '/breathing' %} active{% endif %}"{% if path == '/breathing' %} aria-current="page"{% endif %}>Breathing Sanctuary</a>
+          <a href="/cbt" class="public-nav-link{% if path == '/cbt' %} active{% endif %}"{% if path == '/cbt' %} aria-current="page"{% endif %}>Thought Studio</a>
+          <a href="/model" class="public-nav-link{% if path == '/model' %} active{% endif %}"{% if path == '/model' %} aria-current="page"{% endif %}>How It Works</a>
+          <a href="/resources" class="public-nav-link{% if path == '/resources' %} active{% endif %}"{% if path == '/resources' %} aria-current="page"{% endif %}>Support Helplines (14416)</a>
+          {% if not user %}
+            <a href="/login" class="public-nav-link{% if path == '/login' %} active{% endif %}"{% if path == '/login' %} aria-current="page"{% endif %}>Sign in</a>
+          {% endif %}
+        </nav>
+      </header>
+
+      <main id="main-content" class="public-main-content{% if path == '/' %} public-landing-root{% endif %}" role="main">
+  {% endif %}
+
+        {% if flashes and flashes.length %}
+          <div class="flash-container">
+            {% for f in flashes %}
+              <div class="flash flash-{{ f.k }}" role="status">
+                {% if f.k == 'err' %}
+                  {{ ui.icon('alert-circle', sz=18) }}
+                {% elif f.k == 'ok' %}
+                  {{ ui.icon('check-circle', sz=18) }}
+                {% else %}
+                  {{ ui.icon('info', sz=18) }}
+                {% endif %}
+                <span>{{ f.m }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+  {% if is_workstation %}
+        </main>
+
+        <footer class="app-footer" role="contentinfo">
+          <div class="footer-disclaimer">
+            {{ ui.icon('info', sz=15) }}
+            <span>MindGuard is a reflection aid, not a medical diagnosis. In an emergency call 112.</span>
+          </div>
+          <div class="u-flex u-gap-sm u-flex-wrap">
+            <a href="/privacy">Privacy &amp; encryption</a>
+            <a href="/model">How it works</a>
+            <a href="/resources">Emergency help</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  {% else %}
+      </main>
+
+      <footer class="public-footer" role="contentinfo">
+        <div class="public-footer-inner">
+          <div class="public-footer-top">
+            <div class="public-footer-brand">
+              <div class="u-flex u-items-center u-gap-xs u-mb-xs">
+                <div class="public-brand-logo">
+                  <img src="/static/images/mindguard-brand-logo.png?v=11" alt="" class="brand-logo-img" width="30" height="30">
+                </div>
+                <strong class="u-text-base u-text-ink u-font-serif">MindGuard</strong>
+              </div>
+              <p class="u-text-xs u-text-muted u-mb-0">
+                A private space for students to check in, spot emotional patterns, and find calm grounding tools — built without ads or tracking.
+              </p>
+            </div>
+            <div class="public-footer-cols">
+              <div>
+                <strong class="u-display-block u-text-xs u-text-ink u-mb-xs">Self-Care Tools</strong>
+                <div class="u-flex-col u-gap-xs u-text-xs">
+                  <a href="/breathing">Breathing Sanctuary</a>
+                  <a href="/cbt">Thought Studio</a>
+                  <a href="/resources">Emergency Helplines</a>
+                </div>
+              </div>
+              <div>
+                <strong class="u-display-block u-text-xs u-text-ink u-mb-xs">Transparency</strong>
+                <div class="u-flex-col u-gap-xs u-text-xs">
+                  <a href="/model">How It Works</a>
+                  <a href="/privacy">Privacy &amp; Encryption</a>
+                  <a href="/resources">24/7 Support Directory</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="public-footer-bottom">
+            <div class="footer-disclaimer u-mb-0">
+              {{ ui.icon('info', sz=15) }}
+              <span>MindGuard is a reflection aid, not a medical diagnosis. In an emergency call 112.</span>
+            </div>
+            <div>
+              <span>Private by design · No third-party tracking</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  {% endif %}
+
+  <!-- Stealth Privacy Veil Overlay (Esc hotkey) -->
+  <div id="stealth-overlay" role="dialog" aria-modal="true" aria-label="Academic reading reference" aria-hidden="true">
+    <div class="stealth-content">
+      <div class="stealth-header">
+        <div>
+          <h2>Review: Longitudinal Indicators in Student Wellbeing Research</h2>
+          <p class="u-text-sm u-text-muted u-mb-0">Journal of Behavioral &amp; Academic Psychology · Vol 44, No. 2</p>
+        </div>
+        <button type="button" id="stealth-exit-btn" class="btn btn-secondary btn-sm">Return to MindGuard (Esc)</button>
+      </div>
+
+      <div class="u-text-base u-lh-relaxed u-text-ink">
+        <h2>Abstract</h2>
+        <p>Continuous longitudinal reflection on self-reported affective states offers meaningful support for early self-awareness in university cohorts. Combining brief structured check-ins with transparent phrase attribution helps individuals observe subtle temporal patterns while preserving privacy.</p>
+
+        <h2>Methodological Framework</h2>
+        <p>Scoring models use calibrated regression indices over normalized self-report scales. Feature attribution values are derived directly in closed form, avoiding opaque inference shifts. When urgent distress markers appear, support pathways prioritize immediate human crisis contacts.</p>
+
+        <h2>Privacy Standards</h2>
+        <p>Personal reflections are protected with isolated symmetric encryption keys. No third-party analytics or external content networks are loaded inside the application boundary.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/client-interactions.js?v=11" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

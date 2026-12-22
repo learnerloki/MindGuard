@@ -1,0 +1,49 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+
+{% block title %}Privacy &amp; Security · {{ app_name }}{% endblock %}
+{% block pagename %}Privacy &amp; Security{% endblock %}
+
+{% block content %}
+<article class="clinical-card u-w-max-lg" aria-labelledby="privacy-heading">
+  <div class="clinical-card-header">
+    <div class="card-title-group">
+      <h1 id="privacy-heading">Privacy &amp; Security</h1>
+      <p>How MindGuard encrypts your notes, isolates accounts, and keeps you in control of your data.</p>
+    </div>
+  </div>
+
+  <section class="u-mb-md">
+    <h2>What We Store</h2>
+    <p class="u-text-sm u-lh-relaxed u-text-ink">
+      MindGuard stores your display name, contact email (encrypted at rest), salted Scrypt password hash, and check-in history: encrypted reflection text, mood and stress ratings, computed score, and phrase explanations. Security audit logs track events without ever storing decrypted personal reflections.
+    </p>
+  </section>
+
+  <section class="u-mb-md">
+    <h2>Security Controls &amp; Cryptographic Standards</h2>
+    <ul class="u-pl-sm u-text-sm u-lh-relaxed u-text-ink">
+      <li><strong>Password Hashing:</strong> Salted Scrypt key derivation (N=16384, r=8, p=1). 5 consecutive failed logins trigger a 15-minute lockout.</li>
+      <li><strong>Field-Level Encryption:</strong> Authenticated Fernet (AES-128-CBC with HMAC-SHA256) protects narrative text, explanations, and email addresses.</li>
+      <li><strong>Session Hardening:</strong> Cryptographically signed, HTTP-only, SameSite=Strict cookies with rotating session IDs upon authentication.</li>
+      <li><strong>CSRF &amp; Rate Limiting:</strong> Synchronizer CSRF tokens on all modifying forms and sliding-window request throttling.</li>
+      <li><strong>Content Security Policy:</strong> Zero third-party scripts, external CDNs, or font origins. All assets are self-contained.</li>
+      <li><strong>Data Isolation:</strong> Database queries are strictly scoped by user ID. Administrative roles access only aggregate telemetry.</li>
+    </ul>
+  </section>
+
+  <section class="u-mb-md">
+    <h2>Your Data Rights</h2>
+    <p class="u-text-sm u-lh-relaxed u-text-ink">
+      You can download a complete JSON copy of your check-ins or permanently delete your account and all saved entries anytime from Account &amp; Privacy.
+    </p>
+  </section>
+
+  <section>
+    <h2>Important Notice</h2>
+    <p class="u-text-xs u-text-muted u-lh-relaxed u-mb-0">
+      MindGuard is a self-reflection and screening aid, not a medical diagnosis. In an emergency call 112. For live deployments, host over HTTPS with <code>MINDGUARD_COOKIE_SECURE=1</code>.
+    </p>
+  </section>
+</article>
+{% endblock %}

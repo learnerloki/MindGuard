@@ -1,0 +1,225 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+{% import "_form-macros.partial.html" as m with context %}
+
+{% block title %}Wellbeing Overview · {{ app_name }}{% endblock %}
+{% block pagename %}Wellbeing Overview{% endblock %}
+
+{% block content %}
+<section class="section-block" aria-labelledby="dash-header-title">
+  {% if not dash.empty %}
+    <div class="clinical-status-banner">
+      <div class="status-left">
+        <div class="status-icon-badge lvl-{{ dash.latest.level }}">
+          {{ ui.icon('activity', sz=24) }}
+        </div>
+        <div class="status-details">
+          <h1 id="dash-header-title">
+            <span>Latest check-in:</span>
+            {{ ui.badge(dash.latest.level) }}
+          </h1>
+          <div class="status-meta">
+            <span>Date: <strong>{{ dash.latest.date }}</strong></span>
+            <span>·</span>
+            <span>Score: <strong>{{ dash.latest.risk|round(0)|int }}/100</strong></span>
+            <span>·</span>
+            <span class="u-display-inline-flex u-items-center u-gap-xs">Trend:
+              {% if dash.trend.direction == 'improving' %}
+                {{ ui.icon('trending-down', 'u-text-low', sz=14) }} Easing
+              {% elif dash.trend.direction == 'worsening' %}
+                {{ ui.icon('trending-up', 'u-text-elevated', sz=14) }} Rising
+              {% else %}
+                {{ ui.icon('minus', 'u-text-muted', sz=14) }} Steady
+              {% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="u-flex u-gap-xs u-items-center u-flex-wrap">
+        <button type="button" class="btn btn-secondary btn-sm" id="generate-clinical-report-btn">
+          {{ ui.icon('file-text', sz=14) }}
+          <span>Print summary</span>
+        </button>
+        <a href="/checkin" class="btn btn-primary btn-sm">
+          {{ ui.icon('sliders', sz=14) }}
+          <span>Start check-in</span>
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <div class="clinical-card">
+      <div class="clinical-card-header">
+        <div class="card-title-group">
+          <h1 class="u-text-lg u-mb-xs" id="dash-header-title">Welcome to your private wellbeing space</h1>
+          <p>Take things at your own pace. Start with one check-in when you are ready, or open a self-care tool anytime.</p>
+        </div>
+        <a href="/checkin" class="btn btn-primary">
+          {{ ui.icon('sliders', sz=16) }}
+          <span>Start first check-in</span>
+        </a>
+      </div>
+
+      <div class="onboarding-grid">
+        <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-sm">
+          <span class="onboarding-step-num">Step 1</span>
+          <h3 class="u-text-base u-mb-xs">Take a 2-minute check-in</h3>
+          <p class="u-text-xs u-text-muted u-mb-0">Write a short note with mood and sleep sliders to see which phrases shaped your estimate.</p>
+        </div>
+        <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-sm">
+          <span class="onboarding-step-num">Step 2</span>
+          <h3 class="u-text-base u-mb-xs">Settle with MindBreathe</h3>
+          <p class="u-text-xs u-text-muted u-mb-sm">Use guided breathing (4-4-4-4 or 4-7-8) and 5-4-3-2-1 grounding whenever stress spikes.</p>
+          <a href="/breathing" class="u-text-xs u-fw-semibold">Open Breathing Sanctuary →</a>
+        </div>
+        <div class="u-bg-surface-alt u-border-subtle u-border-radius-md u-p-sm">
+          <span class="onboarding-step-num">Step 3</span>
+          <h3 class="u-text-base u-mb-xs">Reframe heavy thoughts</h3>
+          <p class="u-text-xs u-text-muted u-mb-sm">Walk through the 3-step studio to spot thinking habits and find a steadier view.</p>
+          <a href="/cbt" class="u-text-xs u-fw-semibold">Open Thought Studio →</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if not dash.empty %}
+    {% if dash.any_crisis %}
+      {{ ui.alert('crisis', 'One or more recent check-ins showed heavy distress. Free, confidential support is available 24/7 via Tele-MANAS (14416) or National Emergency (112).', 'Support is available anytime') }}
+    {% endif %}
+
+    <!-- Key Metrics Grid -->
+    <div class="stat-grid">
+      {{ ui.stat('Current Band', dash.latest.level | capitalize, 'Latest check-in score: ' ~ (dash.latest.risk|round(0)|int) ~ '/100') }}
+      {{ ui.stat('Recent Trend', dash.trend.direction | capitalize, (('%+.1f'|format(dash.trend.delta)) ~ ' pts shift') if dash.trend.delta is not none else 'Needs 3+ check-ins', 'up' if dash.trend.direction == 'worsening' else ('down' if dash.trend.direction == 'improving' else 'flat')) }}
+      {{ ui.stat('Check-ins Logged', dash.count, dash.streak ~ ' day check-in streak') }}
+      {{ ui.stat('Your Average', (dash.avg_risk|round(0)|int) ~ '/100', 'Average mood: ' ~ dash.avg_mood ~ '/5') }}
+    </div>
+
+    {% if dash.progress %}
+      <div class="alert alert-info" role="status">
+        {{ ui.icon('check-circle', sz=20) }}
+        <div class="alert-content">
+          <strong>Observed progress:</strong> {{ dash.progress.text }}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Longitudinal Risk Chart & Table Container -->
+    <article class="clinical-card" aria-label="Wellbeing score trend">
+      <div class="clinical-card-header">
+        <div class="card-title-group">
+          <h2>Your stress &amp; wellbeing trend</h2>
+          <p>Check-in scores over time alongside your 3-entry moving average.</p>
+        </div>
+        <div class="u-flex u-gap-xs u-items-center u-flex-wrap">
+          <div class="btn-group" role="group" aria-label="Timeframe range">
+            <button type="button" class="btn btn-sm chart-filter-btn active" data-days="all" aria-pressed="true">All</button>
+            <button type="button" class="btn btn-sm chart-filter-btn" data-days="30" aria-pressed="false">30D</button>
+            <button type="button" class="btn btn-sm chart-filter-btn" data-days="14" aria-pressed="false">14D</button>
+            <button type="button" class="btn btn-sm chart-filter-btn" data-days="7" aria-pressed="false">7D</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggle-chart-table-btn" aria-pressed="false">
+            View as table
+          </button>
+        </div>
+      </div>
+
+      <div id="chart-view-container">
+        <div id="chart-risk" class="chart" role="img" aria-label="Risk over time chart"></div>
+      </div>
+      <div id="chart-table-view" class="u-display-none"></div>
+    </article>
+
+    <!-- Golden Ratio Correlation & Distribution Grid (61.8% / 38.2%) -->
+    <div class="grid-golden">
+      <article class="clinical-card">
+        <div class="clinical-card-header">
+          <div class="card-title-group">
+            <h3>Mood &amp; sleep over time</h3>
+            <p>How your mood (1–5) moves alongside overnight sleep hours.</p>
+          </div>
+        </div>
+        <div id="chart-mood" class="chart" role="img" aria-label="Mood and sleep correlation chart"></div>
+      </article>
+
+      <article class="clinical-card">
+        <div class="clinical-card-header">
+          <div class="card-title-group">
+            <h3>Feelings in your notes</h3>
+            <p>Emotional themes noticed across recent check-ins.</p>
+          </div>
+        </div>
+        <div class="u-mt-xs">
+          {% for k, v in dash.emotion_mix %}
+            <div class="bar-row-stacked">
+              <div class="bar-row-stacked-head">
+                <span class="bar-label">{{ k|capitalize }}</span>
+                <span class="bar-val">{{ v }}%</span>
+              </div>
+              <span class="bar-track">{{ ui.progress_bar(v, 'brand') }}</span>
+            </div>
+          {% else %}
+            <p class="u-text-muted u-text-sm">No emotional markers logged in this window yet.</p>
+          {% endfor %}
+        </div>
+
+        <details class="clinical-disclosure">
+          <summary>Check-in band counts</summary>
+          <div class="clinical-disclosure-body">
+            <div class="u-flex u-flex-wrap u-gap-xs u-mt-xs">
+              {% for k in ['low','moderate','elevated','high'] %}
+                <span class="chip">
+                  {{ ui.badge(k) }}
+                  <strong>{{ dash.level_counts[k] if dash.level_counts[k] else 0 }}</strong>
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+        </details>
+      </article>
+    </div>
+
+    <!-- Suggested Next Steps -->
+    <article class="clinical-card">
+      <div class="clinical-card-header">
+        <div class="card-title-group">
+          <h3>Suggested next steps</h3>
+          <p>Simple, grounded ways to reset or reach support whenever you need it.</p>
+        </div>
+      </div>
+      <div class="u-flex-col u-gap-sm">
+        <div class="action-step-row">
+          <div class="action-step-body">
+            <div class="u-fw-semibold u-text-sm">5-minute paced breathing</div>
+            <p class="u-text-xs u-text-muted u-mt-xs u-mb-0">Slow breathing (Box 4-4-4-4 or Coherent 5-5) helps settle physical tension.</p>
+          </div>
+          <a href="/breathing" class="btn btn-secondary btn-sm">Open pacer</a>
+        </div>
+
+        <div class="action-step-row">
+          <div class="action-step-body">
+            <div class="u-fw-semibold u-text-sm">Reframe a heavy thought</div>
+            <p class="u-text-xs u-text-muted u-mt-xs u-mb-0">Step back from harsh self-talk and weigh counter-evidence gently.</p>
+          </div>
+          <a href="/cbt" class="btn btn-secondary btn-sm">Open studio</a>
+        </div>
+
+        <div class="action-step-row">
+          <div class="action-step-body">
+            <div class="u-fw-semibold u-text-sm">24/7 support &amp; helplines</div>
+            <p class="u-text-xs u-text-muted u-mt-xs u-mb-0">Reach free, confidential support via Tele-MANAS (14416) and KIRAN (1800-599-0019).</p>
+          </div>
+          <a href="/resources" class="btn btn-secondary btn-sm">View contacts</a>
+        </div>
+      </div>
+    </article>
+
+    <script type="application/json" id="dash-data">{{ dash.series|tojson }}</script>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+  {% if not dash.empty %}
+    <script src="/static/js/wellbeing-charts.js?v=11" defer></script>
+  {% endif %}
+{% endblock %}

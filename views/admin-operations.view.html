@@ -1,0 +1,106 @@
+{% extends "app-shell.layout.html" %}
+{% import "_ui-icons.partial.html" as ui %}
+{% import "_form-macros.partial.html" as m with context %}
+
+{% block title %}Operations overview · {{ app_name }}{% endblock %}
+{% block pagename %}Operations overview{% endblock %}
+
+{% block content %}
+<section class="section-block" aria-labelledby="admin-title">
+  <div class="page-header-row">
+    <div class="card-title-group">
+      <h1 id="admin-title">Operations overview</h1>
+      <p>Aggregate wellbeing trends and security logs. Admins cannot read personal notes or decrypted check-in text.</p>
+    </div>
+  </div>
+
+  <!-- Aggregate-only Metrics Tiles -->
+  <div class="stat-grid">
+    {{ ui.stat('Registered Accounts', stats.users, 'Total active accounts') }}
+    {{ ui.stat('Check-ins (30 Days)', stats.checkins_30d, stats.checkins ~ ' all-time total') }}
+    {{ ui.stat('Crisis Alerts (30 Days)', stats.crisis_30d, 'High priority alerts logged') }}
+    {{ ui.stat('Failed Logins (24 Hours)', stats.failed_24h, stats.locked ~ ' currently locked accounts') }}
+  </div>
+
+  <!-- Cohort Level Distribution -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>30-Day Check-in Level Breakdown</h2>
+        <p>Share of recent check-ins across each level category.</p>
+      </div>
+    </div>
+
+    {% set total = stats.levels|sum or 1 %}
+    {% for k, v in stats.levels %}
+      {% set pct = ((v * 100 / total)|round(0)|int) %}
+      <div class="bar-row">
+        <span class="bar-label">{{ k|capitalize }}</span>
+        <span class="bar-track">{{ ui.progress_bar(pct, k) }}</span>
+        <span class="bar-val">{{ pct }}% ({{ v }})</span>
+      </div>
+    {% endfor %}
+  </article>
+
+  <!-- Locked Accounts -->
+  {% if locked and locked.length %}
+    <article class="clinical-card">
+      <div class="clinical-card-header">
+        <div class="card-title-group">
+          <h2>Temporarily Locked Accounts</h2>
+          <p>Accounts locked following multiple consecutive authentication failures.</p>
+        </div>
+      </div>
+
+      {% for u in locked %}
+        <form method="post" action="/admin/unlock/{{ u.id }}" class="action-step-row u-mb-xs">
+          {{ m.csrf_field() }}
+          <span class="u-text-sm">
+            User #{{ u.id }} locked until <strong>{{ u.locked_until.strftime('%H:%M') if u.locked_until.strftime else u.locked_until }} UTC</strong>
+          </span>
+          <button type="submit" class="btn btn-secondary btn-sm">Clear Lockout</button>
+        </form>
+      {% endfor %}
+    </article>
+  {% endif %}
+
+  <!-- Audit Log Table -->
+  <article class="clinical-card">
+    <div class="clinical-card-header">
+      <div class="card-title-group">
+        <h2>Security Audit Log (Latest 60 Events)</h2>
+        <p>Security event log of sign-ins, data exports, safety alerts, and admin actions.</p>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="clinical-table">
+        <thead>
+          <tr>
+            <th scope="col">Timestamp (UTC)</th>
+            <th scope="col">Security Event</th>
+            <th scope="col">User UID</th>
+            <th scope="col">Client IP</th>
+            <th scope="col">Event Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in log %}
+            <tr>
+              <td class="u-whitespace-nowrap u-text-xs">
+                {{ e.at.strftime('%d %b %H:%M:%S') if e.at.strftime else e.at }}
+              </td>
+              <td>
+                <span class="chip u-font-mono u-text-xs">{{ e.event }}</span>
+              </td>
+              <td>{{ e.user_id or '—' }}</td>
+              <td class="u-font-mono u-text-xs">{{ e.ip or '—' }}</td>
+              <td class="u-text-xs u-text-muted">{{ e.detail or '' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Database & encryption keys
+data/*
+!data/.gitkeep
+!data/risk_model.json
+
+# Environment & OS
+.env
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
