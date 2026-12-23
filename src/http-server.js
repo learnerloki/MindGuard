@@ -5,7 +5,7 @@ const app = require('./express-app');
 const db = require('./sqlite-database');
 
 const PORT = parseInt(process.env.PORT, 10) || 8000;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0';
 
 const server = app.listen(PORT, HOST, () => {
   console.log(`MindGuard (Node.js) running at http://${HOST}:${PORT}`);
